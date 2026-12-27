@@ -51,10 +51,10 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;a
 #board{container-type:inline-size;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:solid #1c1110;border-width:1.5px 0 0 1.5px;color-scheme:light}
 #board button{height:18.5cqw;min-height:0;padding:0 1px;border:solid #1c1110;border-width:0 1.5px 1.5px 0;border-radius:0;background:#fff;color:#1c1110;font-weight:700;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict;touch-action:manipulation}
 #board button[aria-pressed=true]{background:radial-gradient(circle,#ff9c90 0 62%,#fff 64%)}#board button.hit{background:radial-gradient(circle,#ff9c90 0 62%,#ffd23f 64%)}
-#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}#picker h2{margin:6px 0 0;font:400 22px/1.3 var(--head);overflow-wrap:anywhere}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700}#offer span{overflow-wrap:anywhere}#picker h2{margin:6px 0 0;font:400 22px/1.3 var(--head);overflow-wrap:anywhere}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 #songs button{color:var(--ink);text-align:left;font-weight:500;overflow-wrap:anywhere}#songs button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#241210;font-weight:700}#play button.go{color:#241210}
 #room{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px}#room h2{margin:0;font:400 22px/1.2 var(--head)}#room .row label{flex:1 1 200px}#play #room .note{color:var(--sub)}
-#peers{display:grid;gap:8px}#peers button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;text-align:left;width:100%}#peers b{overflow-wrap:anywhere}#peers span{font-weight:500}#peers .win{background:var(--sun);border-color:var(--sun);color:#241210}
+#peers{display:grid;gap:8px}#peers button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;text-align:left;width:100%}#peers button:disabled{opacity:.7}#peers b{overflow-wrap:anywhere}#peers span{font-weight:500}#peers .win{background:var(--sun);border-color:var(--sun);color:#241210}
 .grid .on{background:radial-gradient(circle,#ff9c90 0 62%,#fff 64%)}.grid .hit{background:radial-gradient(circle,#ff9c90 0 62%,#ffd23f 64%)}
 dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height:90vh;background:var(--panel);color:var(--ink)}dialog::backdrop{background:#000a}
 #shots img{display:block;width:100%;margin-top:14px;border:1px solid var(--line)}
@@ -68,12 +68,13 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <header><div><h1>BINGOカードメーカー</h1><p>全員分の違うカードを、自動で作れます。やりたいことを選んでください。</p></div><button type="button" id="resume" hidden></button></header>
 <nav id="modes" aria-label="モード"><button type="button" data-go="make"><b>カードを作成</b><span>リスト、枚数、FREEを決めます。曲の追加や編集もここです。</span></button><button type="button" data-go="print"><b>カードを印刷</b><span>A4の紙に2枚ずつ並べます。1枚だけ画像にもできます。</span></button><button type="button" data-go="play"><b>スマホで遊ぶ</b><span>紙なしで遊べます。友達を招待する人も、招待された人もここです。</span></button></nav>
 <form id="f" data-m="make print play">
-<label>使うリスト<select id="list"></select></label>
+<label data-m="make print">使うリスト<select id="list"></select></label>
+<fieldset data-m="play"><legend>参加者が選べる曲リスト</legend><div id="offer"></div></fieldset>
 <label data-m="make">カードのタイトル<input id="title" maxlength="30"></label>
-<div class="two"><label>カード枚数<input id="count" type="number" inputmode="numeric" min="1" max="100"></label>
+<div class="two" data-m="make print"><label>カード枚数<input id="count" type="number" inputmode="numeric" min="1" max="100"></label>
 <label data-m="make">シャッフル番号<input id="seed" type="number" inputmode="numeric" min="1" max="9999"></label></div>
 <label class="check" data-m="make"><input id="free" type="checkbox">真ん中をFREEにする</label>
-<label class="check" data-m="play"><input id="pickable" type="checkbox"><span id="pickfrom"></span></label>
+<label class="check" data-m="play"><input id="pickable" type="checkbox">参加者が、選んだリストから自分で曲を選べるようにする</label>
 <p id="status" role="status"></p>
 <div class="row" data-m="make"><button type="button" id="shuffle" class="go">シャッフル</button></div>
 <div class="row" data-m="print"><button type="button" id="out" class="go">印刷する</button><button type="button" id="shot">この1枚を画像にする</button></div>
@@ -83,7 +84,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <section class="stage" data-m="make print" aria-label="カードの見本"><div id="view"></div>
 <div class="row"><button type="button" id="prev">前のカード</button><span id="pos"></span><button type="button" id="next">次のカード</button></div></section>
 <section class="edit" id="host" data-m="play"><h2>遊び始める</h2>
-<h3>友達を招待する</h3><p class="note">今のリストと設定をまとめて渡します。番号のカードを使うときは、番号が重ならないように、先に割り当ててください。</p>
+<h3>友達を招待する</h3><p class="note">部屋を作ると、入った人数に合わせてカードが自動で増え、使用中の番号は選べなくなります。部屋を使わずにリンクや文字だけで遊ぶときは、番号が重ならないように、先に割り当ててください。</p>
 <div class="row"><button type="button" id="mkroom" class="go" hidden>部屋を作る（全員の状況が見える）</button><button type="button" id="clink" hidden>参加用のリンクをコピー</button><button type="button" id="cplay" class="go">参加用の文字をコピー</button></div>
 <h3>この端末だけで遊ぶ</h3>
 <div class="row"><button type="button" id="self">この端末で遊ぶ</button></div></section>
@@ -103,7 +104,8 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <p id="msg" role="status"></p>
 </main>
 <section id="play" hidden><h1 id="ptitle"></h1>
-<label>使うカード<select id="pno"></select></label>
+<label>1. 曲リストを選ぶ<select id="plist"></select></label>
+<label id="pnolab">2. カードを選ぶ<select id="pno"></select></label>
 <p id="pstat" role="status"></p><div id="board"></div>
 <p id="phelp"></p>
 <div id="picker" hidden><div class="row"><button type="button" id="pstart" class="go">このカードで遊ぶ</button><button type="button" id="pauto">残りをおまかせ</button><button type="button" id="pmix">並びを混ぜる</button></div>
@@ -130,7 +132,7 @@ const dupes=rows=>{const s=new Set,d=new Set;rows.forEach(t=>{if(!t)return;const
 const HL='【BINGOリスト】',HP='【BINGO参加】',HE='【ここまで】';
 const packList=l=>HL+l.name.replace(/\n/g,' ')+'\n'+l.text;
 const packLists=a=>a.map(packList).join('\n')+'\n'+HE;
-const packGame=g=>`${HP}枚数=${g.count} 番号=${g.seed} FREE=${g.free?'あり':'なし'} 自由選択=${g.pickable?'あり':'なし'} タイトル=${g.title}\n${packLists([g])}`;
+const packGame=g=>`${HP}枚数=${g.count} 番号=${g.seed} FREE=${g.free?'あり':'なし'} 自由選択=${g.pickable?'あり':'なし'} タイトル=${g.title}\n${packLists(g.lists||[g])}`;
 // 貼り付けた文字を読む。目印がなければ1行1お題のリストとみなす
 const unpack=t=>{let game=null,cur=null,seen=false;const lists=[];
   for(const x of t.replace(/\r/g,'').split('\n')){const y=x.trim(),m=y.match(/^【BINGO参加】枚数=(\d+) 番号=(\d+) FREE=(あり|なし)(?: 自由選択=(あり|なし))? タイトル=(.*)$/);
@@ -139,11 +141,11 @@ const unpack=t=>{let game=null,cur=null,seen=false;const lists=[];
     else if(y===HE)cur=null;else if(cur)cur.rows.push(x)}
   if(!seen&&t.trim())lists.push({name:'読み込んだリスト',rows:t.trim().split('\n')});
   const out=lists.map(l=>({name:l.name,text:l.rows.join('\n')})).filter(l=>l.text.trim());
-  return{game:game&&out[0]?{...game,...out[0]}:null,broken:!!game&&!out[0],lists:out}};
+  return{game:game&&out[0]?{...game,...out[0],lists:out}:null,broken:!!game&&!out[0],lists:out}};
 const LINES=[0,1,2,3,4].flatMap(i=>[[0,1,2,3,4].map(j=>i*5+j),[0,1,2,3,4].map(j=>j*5+i)]).concat([[0,6,12,18,24],[4,8,12,16,20]]);
 const judge=on=>{const n=LINES.map(l=>l.filter(i=>on.has(i)).length);return{bingo:n.filter(x=>x===5).length,reach:n.filter(x=>x===4).length,hit:new Set(LINES.filter((l,i)=>n[i]===5).flat())}};
 // 参加者のデータは他人が書いたものなので、形を確かめてから使う
-const readPeer=(id,v)=>{if(!v||typeof v.n!=='string'||typeof v.t!=='string'||!/^[01]{25}$/.test(v.m))return null;const t=v.t.split('\n');if(t.length!==25)return null;
+const readPeer=(id,v)=>{if(!v||typeof v.n!=='string'||typeof v.t!=='string'||!/^[01]{25}$/.test(v.m))return null;if(v.t==='')return{id,name:v.n.slice(0,16),wait:true,no:0,cells:[],on:new Set,...judge(new Set)};const t=v.t.split('\n');if(t.length!==25)return null;
   const on=new Set([...v.m].flatMap((c,i)=>c==='1'?[i]:[]));return{id,name:v.n.slice(0,16),no:Number.isInteger(v.k)?v.k:0,cells:t,on,...judge(on)}};
 const rank=a=>a.sort((x,y)=>y.bingo-x.bingo||y.reach-x.reach||y.on.size-x.on.size||x.name.localeCompare(y.name,'ja'));
 /*END*/
@@ -166,16 +168,21 @@ const cardOf=(no,g=G())=>no==='own'?g.done:makeCard(clean(g.text),no,g.seed,g.fr
 const html=(no,g=G())=>`<div class="card"><div class="top"><b>${esc(g.title)}</b><span>${no==='own'?'自分で選んだカード':'No. '+no}</span></div><div class="grid">${cardOf(no,g).map((t,i)=>`<div${g.free&&i===12?' class="free"':''} style="font-size:${size(t).toFixed(1)}cqw">${esc(t)}</div>`).join('')}</div></div>`;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.play?.on)push()};
 const check=()=>{const rows=clean(L().text),n=rows.filter(Boolean).length,need=S.free?24:25,d=dupes(rows);
-  const ok=n>=need;$('status').className=ok&&!d.length?'':'bad';
-  $('status').textContent=!ok?`あと${need-n}曲必要です（今は${n}曲）`:d.length?`同じお題があります：${d.slice(0,3).join('、')}`:`${n}曲収録。${S.count}枚のカードができました`;
-  $('out').disabled=$('shot').disabled=!ok};
+  const ok=n>=need;$('out').disabled=$('shot').disabled=!ok;
+  if(main.dataset.mode==='play'){const k=offered().length;$('status').className=k?'':'bad';$('status').textContent=k?`${k}つのリストから選べます。カードの枚数は、部屋に入った人数に合わせて自動で増えます`:'参加者が選べる曲リストを、1つ以上選んでください';return}
+  $('status').className=ok&&!d.length?'':'bad';
+  $('status').textContent=!ok?`あと${need-n}曲必要です（今は${n}曲）`:d.length?`同じお題があります：${d.slice(0,3).join('、')}`:`${n}曲収録。${S.count}枚のカードができました`};
 const open=new Set;
 const all=()=>{$('all').innerHTML=S.lists.map((l,i)=>{const t=clean(l.text).filter(Boolean),c=i===S.cur;return`<details data-i="${i}"${c?' class="now"':''}${open.has(l)?' open':''}><summary>${esc(l.name||'名前なし')}<span>${t.length}曲収録${c?'・使用中':''}</span></summary>${t.length?`<ol>${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p>まだお題がありません。</p>'}${c?'':`<button type="button" data-use="${i}">このリストを使う・編集する</button>`}</details>`}).join('');$('now').textContent=`「${L().name||'名前なし'}」を編集（${songs(L())}曲収録）`;$('sum').textContent=`今あるリスト（${S.lists.length}つ・合計${S.lists.reduce((n,l)=>n+songs(l),0)}曲）`;names()};
 $('all').addEventListener('toggle',e=>{const l=S.lists[e.target.dataset.i];if(l)e.target.open?open.add(l):open.delete(l)},true);
 $('all').onclick=e=>{const i=e.target.dataset.use;if(i===undefined)return;S.cur=+i;S.at=1;fill();$('now').scrollIntoView({block:'start'});$('items').focus({preventScroll:true})};
-const draw=()=>{all();S.at=Math.min(S.at,S.count);$('view').innerHTML=html(S.at);$('pos').textContent=`${S.at} / ${S.count}枚`;$('prev').disabled=S.at<2;$('next').disabled=S.at>=S.count;check();save()};
+const draw=()=>{all();offers();S.at=Math.min(S.at,S.count);$('view').innerHTML=html(S.at);$('pos').textContent=`${S.at} / ${S.count}枚`;$('prev').disabled=S.at<2;$('next').disabled=S.at>=S.count;check();save()};
 const songs=l=>clean(l.text).filter(Boolean).length;
-const names=()=>{$('list').innerHTML=S.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('list').value=S.cur;$('pickfrom').textContent=`参加者が「${L().name||'名前なし'}」の${songs(L())}曲から、自分で選べるようにする`};
+const need=()=>S.free?24:25;
+const offered=()=>S.lists.filter(l=>!l.off&&songs(l)>=need());
+const offers=()=>{$('offer').innerHTML=S.lists.map((l,i)=>{const n=songs(l),ok=n>=need();return`<label class="check"><input type="checkbox" data-l="${i}"${ok&&!l.off?' checked':''}${ok?'':' disabled'}><span>${esc(l.name||'名前なし')}（${n}曲${ok?'':`・あと${need()-n}曲必要`}）</span></label>`}).join('')};
+$('offer').onchange=e=>{S.lists[e.target.dataset.l].off=!e.target.checked;check();save()};
+const names=()=>{$('list').innerHTML=S.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('list').value=S.cur;offers()};
 const fill=()=>{names();for(const k of['title','count','seed'])$(k).value=S[k];$('free').checked=S.free;$('pickable').checked=S.pickable;$('name').value=L().name;$('items').value=L().text;$('del').disabled=S.lists.length<2;draw()};
 const sheets=()=>{const p=S.play;if(p?.on){$('print').innerHTML=p.no&&(p.no!=='own'||p.done)?`<div class="sheet">${html(p.no,p)}</div>`:'';return}let h='';for(let i=1;i<=S.count;i+=2)h+=`<div class="sheet">${html(i)}${i<S.count?html(i+1):''}</div>`;$('print').innerHTML=h};
 addEventListener('beforeprint',sheets);
@@ -214,15 +221,18 @@ $('undo').onclick=()=>{S.lists.splice(gone[0],0,gone[1]);S.cur=gone[0];$('undo')
 // 共有
 const say=t=>{$('msg').textContent=t};
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch(e){$('paste').value=t;$('paste').focus();$('paste').select();say('自動でコピーできませんでした。貼り付け欄に出した文字を、手でコピーしてください')}};
-const ready=()=>{const n=songs(L()),need=S.free?24:25;if(n>=need)return true;say(`お題があと${need-n}個必要です`);return false};
-$('cplay').onclick=()=>ready()&&copy('BINGOカードメーカーで「スマホで遊ぶ」を選び、「招待された人」の欄に、この文字を全部貼り付けてください。\n'+packGame(G()),'参加用の文字をコピーしました。LINEなどに貼り付けて送ってください');
+const ready=()=>{if(offered().length)return true;say('参加者が選べる曲リストを、1つ以上選んでください');return false};
+// 参加者に渡す内容。選べるリストを全部入れる
+const MAX=100;
+const H=()=>({title:S.title,count:MAX,seed:S.seed,free:S.free,pickable:S.pickable,lists:offered().map(l=>({name:l.name,text:l.text}))});
+$('cplay').onclick=()=>ready()&&copy('BINGOカードメーカーで「スマホで遊ぶ」を選び、「招待された人」の欄に、この文字を全部貼り付けてください。\n'+packGame(H()),'参加用の文字をコピーしました。LINEなどに貼り付けて送ってください');
 $('cone').onclick=()=>copy(packLists([L()]),`「${L().name}」をコピーしました`);
 $('call').onclick=()=>copy(packLists(S.lists),`${S.lists.length}つのリストをコピーしました。メモなどに貼り付けて保存してください`);
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 const enc=async t=>btoa(String.fromCharCode(...await pipe(new TextEncoder().encode(t),new CompressionStream('deflate-raw')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const dec=async c=>new TextDecoder().decode(await pipe(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),new DecompressionStream('deflate-raw')));
 $('clink').hidden=framed||!/^http/.test(location.protocol)||!self.CompressionStream;
-$('clink').onclick=async()=>{if(ready())copy(location.origin+location.pathname+'#join-'+await enc(packGame(G())),'参加用のリンクをコピーしました')};
+$('clink').onclick=async()=>{if(ready())copy(location.origin+location.pathname+'#join-'+await enc(packGame(H())),'参加用のリンクをコピーしました')};
 $('load').onclick=()=>{const v=$('paste').value.match(/#room-(\w{10})/);if(v){$('paste').value='';enter(v[1]);return}const u=unpack($('paste').value);
   if(u.game){$('paste').value='';join(u.game);return}
   if(u.broken||!u.lists.length){say(u.broken?'文字が途中で切れているようです。もう一度全部コピーしてください':'文字を貼り付けてから押してください');return}
@@ -230,16 +240,28 @@ $('load').onclick=()=>{const v=$('paste').value.match(/#room-(\w{10})/);if(v){$(
   if(add){S.cur=S.lists.length-1;S.at=1;$('paste').value='';fill()}
   const same=u.lists.length-add;say(add?`${add}つのリストを追加しました${same?`（同じ内容の${same}つは省きました）`:''}`:'同じリストがすでにあります')};
 // 遊ぶ
-const sameGame=(a,b)=>a&&(a.room||'')===(b.room||'')&&['title','count','seed','free','pickable','text'].every(k=>a[k]===b[k]);
-const join=g=>{const n=clean(g.text).filter(Boolean).length;if(n<(g.free?24:25)){say('お題が足りないため遊べません。もう一度全部コピーしてください');return}
-  S.play=sameGame(S.play,g)?{...S.play,on:true}:{...g,on:true,no:0,marks:{}};wiped=null;view();scrollTo(0,0)};
+const key=p=>JSON.stringify([p.room||'',p.title,p.count,p.seed,p.free,p.pickable,p.lists.map(l=>l.text)]);
+const blank=()=>({no:0,marks:{},mine:null,done:null,editing:false});
+// 曲リストを切り替える。リストごとにカードと印を覚えておく
+const choose=i=>{const p=S.play;if(p.li>=0)p.saved[p.li]={no:p.no,marks:p.marks,mine:p.mine,done:p.done,editing:p.editing};Object.assign(p,blank(),p.saved[i]||{},i<0?{li:-1,name:'',text:''}:{li:i,name:p.lists[i].name,text:p.lists[i].text});wiped=null;$('find').value=''};
+const listsOf=g=>g.lists||(g.text.startsWith(HL)?unpack(g.text).lists:[{name:g.name||'',text:g.text}]);
+const join=g=>{const lists=listsOf(g).filter(l=>songs(l)>=(g.free?24:25)).map(l=>({name:l.name,text:l.text}));if(!lists.length){say('お題が足りないため遊べません。もう一度全部コピーしてください');return}
+  const n={title:g.title,count:g.count,seed:g.seed,free:g.free,pickable:g.pickable,room:g.room||'',lists};
+  if(S.play&&key(S.play)===key(n))S.play.on=true;else{S.play={...n,...blank(),li:-1,name:'',text:'',saved:{},on:true};if(lists.length===1)choose(0)}wiped=null;view();scrollTo(0,0)};
 let wiped=null;
 const view=()=>{const p=S.play,on=!!p?.on;$('play').hidden=!on;document.querySelector('main').hidden=on;
-  $('room').hidden=!on||!p.room;$('resume').hidden=on||!(p?.room||p?.no);$('resume').textContent=p?.room?'部屋に戻る':'遊んでいたカードに戻る';if(on){$('ptitle').textContent=p.title||'BINGO';$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable?`<option value="own">自分で選ぶ：${esc(from())}から</option>`:'')+Array.from({length:p.count},(_,i)=>`<option value="${i+1}">No. ${i+1}</option>`).join('');$('pno').value=p.no;board()}save()};
+  $('room').hidden=!on||!p.room;$('resume').hidden=on||!(p?.room||p?.no);$('resume').textContent=p?.room?'部屋に戻る':'遊んでいたカードに戻る';if(on){$('ptitle').textContent=p.title||'BINGO';$('plist').innerHTML=(p.li<0?'<option value="-1">選んでください</option>':'')+p.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('plist').value=p.li;cards();board()}save()};
+const cards=()=>{const p=S.play;$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable&&p.li>=0?`<option value="own">自分で選ぶ：${esc(from())}から</option>`:'')+Array.from({length:total()},(_,i)=>numbered(i+1)).join('');$('pno').value=p.no};
+const numbered=n=>`<option value="${n}">カード No. ${n}</option>`;
+// 部屋では、今いる人数と同じ枚数。人が減っても自分のカードは残す
+const total=()=>{const p=S.play;return p.room?Math.min(MAX,Math.max(1+peers.filter(x=>x.id!==net?.uid).length,+p.no||0)):p.count};
+const grow=()=>{const o=$('pno'),n=total(),have=()=>[...o.options].filter(x=>+x.value>0).length;while(have()<n)o.insertAdjacentHTML('beforeend',numbered(have()+1));while(have()>n)o.lastElementChild.remove()};
+$('plist').onchange=e=>{choose(+e.target.value);view();if(net&&S.play.room)showPeers()};
 const marks=()=>{const p=S.play,m=new Set(p.marks[p.no]||[]);if(p.free)m.add(12);return m};
 const board=()=>{const p=S.play;$('board').hidden=$('pclear').hidden=!p.no;$('pundo').hidden=!wiped||wiped[0]!==p.no;
   const own=p.no==='own',ed=own&&p.editing;$('picker').hidden=!ed;$('pedit').hidden=!own||ed;if(ed){$('pclear').hidden=true;$('pundo').hidden=true;pick();return}
-  if(!p.no){$('board').innerHTML='';$('pstat').textContent='カード番号を選ぶと始まります';$('phelp').textContent=p.pickable?`主催者に決められた番号を選ぶか、「自分で選ぶ」を選んでください。自分で選ぶときは、${from()}から選びます。`:'番号は主催者から聞いてください。';return}
+  $('pnolab').hidden=p.li<0;if(p.li<0){$('board').innerHTML='';$('pstat').textContent='最初に、曲リストを選んでください';$('phelp').textContent='そのリストの曲で、カードを決めます。';return}
+  if(!p.no){$('board').innerHTML='';$('pstat').textContent='次に、カードを選んでください';const free=p.room?'空いている番号':'主催者に決められた番号',sum=p.room?`カードは、今いる人数と同じ${total()}枚です。人が増えると増えます。`:'';$('phelp').textContent=sum+(p.pickable?`${free}を選ぶか、「自分で選ぶ」を選んでください。自分で選ぶときは、${from()}から選びます。`:`${free}を選んでください。`);return}
   $('board').innerHTML=cardOf(p.no,p).map((t,i)=>`<button type="button" data-c="${i}" style="font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');$('phelp').textContent='出たマスを押すと印が付きます。もう一度押すと消えます。'+(own?`${from()}から自分で選んだカードです。曲を変えると、付けた印は消えます。`:'');paintMarks()};
 const paintMarks=()=>{const m=marks(),j=judge(m);[...$('board').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m.has(i));b.className=j.hit.has(i)?'hit':''});
   $('pstat').textContent=(j.bingo?`ビンゴ！ ${j.bingo}列`:'')+(j.bingo&&j.reach?'　':'')+(j.reach?`リーチ ${j.reach}列`:'')||`印 ${m.size}個`;$('pclear').disabled=!(S.play.marks[S.play.no]||[]).length};
@@ -267,14 +289,14 @@ $('pclear').onclick=()=>{const p=S.play;wiped=[p.no,p.marks[p.no]];p.marks[p.no]
 $('pundo').onclick=()=>{S.play.marks[wiped[0]]=wiped[1];wiped=null;$('pundo').hidden=true;paintMarks();save()};
 // モード。選んだものは履歴に入れ、戻るボタンと再読み込みに対応する
 const MODES=['make','print','play'],main=document.querySelector('main');
-const mode=m=>{m=MODES.includes(m)?m:'';main.dataset.mode=m;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===m?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));say('');scrollTo(0,0)};
+const mode=m=>{m=MODES.includes(m)?m:'';main.dataset.mode=m;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===m?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));check();say('');scrollTo(0,0)};
 const go=m=>{if(m===main.dataset.mode)return;try{history.pushState({mode:m},'')}catch(e){}mode(m)};
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
 const quit=()=>{S.play.on=false;view();draw()};
 addEventListener('popstate',e=>{if(location.hash)return;if(S.play?.on)quit();mode(e.state?.mode)});
 $('pback').onclick=()=>{quit();go('')};
 $('resume').onclick=()=>{S.play.on=true;view();scrollTo(0,0);if(S.play.room)net?showPeers():enter(S.play.room)};
-$('self').onclick=()=>ready()&&join(G());
+$('self').onclick=()=>ready()&&join(H());
 // 部屋（Firebase）
 const live=!!FB&&!framed&&/^http/.test(location.protocol);$('mkroom').hidden=!live;if(live)$('cplay').className='';
 let net=null,offs=[],peers=[],last='',opened='',timer=0,host=false;
@@ -284,14 +306,14 @@ const at=p=>net.d.ref(net.db,p);
 const newId=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789AB'[x%32]).join('');
 const drop=()=>{offs.forEach(f=>f());offs=[];peers=[];last='';opened='';clearTimeout(timer)};
 const ready2=p=>p.no==='own'?!!p.done:p.no>0;
-const push=()=>{const p=S.play;if(!net||!p?.room||!p.nick||!ready2(p)||!offs.length)return;const m=marks(),v={n:p.nick,k:p.no==='own'?0:p.no,t:cardOf(p.no,p).join('\n'),m:Array.from({length:25},(_,i)=>m.has(i)?1:0).join('')},j=JSON.stringify(v);if(j===last)return;last=j;
+const push=()=>{const p=S.play;if(!net||!p?.room||!offs.length)return;const full=!!p.nick&&ready2(p),m=full?marks():new Set,v={n:p.nick||'名前未入力',k:full&&p.no!=='own'?p.no:0,t:full?cardOf(p.no,p).join('\n'):'',m:Array.from({length:25},(_,i)=>m.has(i)?1:0).join('')},j=JSON.stringify(v);if(j===last)return;last=j;
   clearTimeout(timer);const room=p.room;timer=setTimeout(()=>net.d.set(at(`rooms/${room}/players/${net.uid}`),{...v,u:net.d.serverTimestamp()}).catch(()=>{last='';rsay('送信できませんでした。部屋が閉じられたか、設定に問題があります')}),250)};
-const state=x=>[x.bingo?`ビンゴ${x.bingo}列`:'',x.reach?`リーチ${x.reach}列`:'',`印${x.on.size}個`].filter(Boolean).join('・');
+const state=x=>x.wait?'カードを選んでいます':[x.bingo?`ビンゴ${x.bingo}列`:'',x.reach?`リーチ${x.reach}列`:'',`印${x.on.size}個`].filter(Boolean).join('・');
 const peerCard=()=>{const x=peers.find(p=>p.id===opened);if(!x||!$('dlg').open)return;$('dmsg').textContent=`${x.name}：${state(x)}`;
   $('shots').innerHTML=`<div class="card" style="padding:8px 0"><div class="grid">${x.cells.map((t,i)=>`<div class="${x.hit.has(i)?'hit':x.on.has(i)?'on':''}" style="height:18.5cqw;font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</div>`).join('')}</div></div>`};
-const showPeers=()=>{const p=S.play;$('peers').innerHTML=peers.map(x=>`<button type="button" data-p="${esc(x.id)}"${x.bingo?' class="win"':''}><b>${esc(x.name)}${x.id===net.uid?'（自分）':''}</b><span>${state(x)}</span></button>`).join('')||'<p class="note">まだ誰も参加していません。</p>';
-  const used=new Set(peers.filter(x=>x.id!==net.uid).map(x=>x.no));[...$('pno').options].forEach(o=>{const n=+o.value;if(n>0){const t=used.has(n)&&n!==p.no;o.disabled=t;o.textContent=`No. ${n}${t?'（使用中）':''}`}});
-  rsay(p.no>0&&used.has(p.no)&&p.nick?`No. ${p.no}はほかの人も使っています。別の番号に変えてください`:!p.nick?'ニックネームを入れると参加できます':!ready2(p)?'上でカードを選ぶと、一覧に出ます':`${peers.length}人が参加中・ビンゴ${peers.filter(x=>x.bingo).length}人`);peerCard()};
+const showPeers=()=>{const p=S.play;grow();if(!p.no)board();$('peers').innerHTML=peers.map(x=>`<button type="button" data-p="${esc(x.id)}"${x.wait?' disabled':''}${x.bingo?' class="win"':''}><b>${esc(x.name)}${x.id===net.uid?'（自分）':''}</b><span>${state(x)}</span></button>`).join('')||'<p class="note">まだ誰も参加していません。</p>';
+  const taken=new Set(peers.filter(x=>x.id!==net.uid).map(x=>x.cells.join('\n'))),used={has:n=>p.li>=0&&taken.has(cardOf(n,p).join('\n'))};[...$('pno').options].forEach(o=>{const n=+o.value;if(n>0){const t=used.has(n)&&n!==p.no;o.disabled=t;o.textContent=`カード No. ${n}${t?'（使用中）':''}`}});
+  rsay(p.no>0&&used.has(p.no)&&p.nick?`No. ${p.no}はほかの人も使っています。別の番号に変えてください`:!p.nick?'ニックネームを入れると参加できます':!ready2(p)?'上でカードを選ぶと、一覧に出ます':`${peers.length}人が部屋にいます・ビンゴ${peers.filter(x=>x.bingo).length}人`);peerCard()};
 $('peers').onclick=e=>{const b=e.target.closest('button');if(!b)return;opened=b.dataset.p;$('dlg').showModal();peerCard()};
 $('dlg').addEventListener('close',()=>{opened=''});
 const watch=id=>{drop();const d=net.d;$('nick').value=S.play.nick||'';$('rurl').value=location.origin+location.pathname+'#room-'+id;$('rleave').textContent=host?'部屋を閉じる':'部屋から抜ける';
@@ -303,7 +325,7 @@ const enter=async id=>{say('部屋につないでいます');if(!live){say('こ�
     host=g.host===net.uid;const nick=S.play?.nick||'';join({title:String(g.title),count:num(g.count,100),seed:num(g.seed,9999),free:g.free===true,pickable:g.pickable===true,name:String(g.name),text:g.text,room:id});if(S.play?.room!==id)return;S.play.nick=S.play.nick||nick;say('');watch(id)}
   catch(e){if(S.play?.on&&S.play.room===id)rsay('部屋につながりません。通信を確認して、ページを開き直してください');else leaveView('部屋につながりません。通信を確認して、もう一度試してください')}};
 const leaveView=t=>{if(S.play?.room)S.play.room='';if(S.play)S.play.on=false;view();say(t)};
-$('mkroom').onclick=async()=>{if(!ready())return;say('部屋を作っています');try{await connect();const id=newId();await net.d.set(at(`rooms/${id}/game`),{...G(),host:net.uid,at:net.d.serverTimestamp()});await enter(id);$('room').scrollIntoView({block:'start'})}catch(e){say('部屋を作れませんでした。通信とFirebaseの設定を確認してください')}};
+$('mkroom').onclick=async()=>{if(!ready())return;say('部屋を作っています');try{await connect();const{lists:a,...g}=H(),one=a.length===1,text=one?a[0].text:packLists(a);if(text.length>40000){say('曲が多すぎて部屋に入りません。参加者が選べる曲リストを減らしてください');return}const id=newId();await net.d.set(at(`rooms/${id}/game`),{...g,name:(one?a[0].name:`${a.length}つのリスト`).slice(0,60),text,host:net.uid,at:net.d.serverTimestamp()});await enter(id);$('room').scrollIntoView({block:'start'})}catch(e){say('部屋を作れませんでした。通信とFirebaseの設定を確認してください')}};
 $('rjoin').onclick=()=>{const n=$('nick').value.trim();if(!n){rsay('ニックネームを入れてください');$('nick').focus();return}S.play.nick=n;save();if(net)showPeers()};
 $('rcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rurl').value);rsay('リンクをコピーしました。LINEなどで送ってください')}catch(e){$('rurl').select();rsay('選択したリンクを手でコピーしてください')}};
 $('rleave').onclick=async()=>{const id=S.play.room;if(!confirm(host?'部屋を閉じると、全員の状況が消えて元に戻せません。閉じますか？':'部屋から抜けますか？自分のカードはこの端末に残ります。'))return;
@@ -314,9 +336,9 @@ const fromLink=async()=>{const q=location.hash.match(/^#room-(\w{10})$/);if(q&&!
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(u?.game)join(u.game);else{if(S.play)S.play.on=false;view();say('リンクが途中で切れているようです。もう一度送ってもらってください')}};
 addEventListener('hashchange',fromLink);
-const goodPlay=p=>p&&typeof p.text==='string'&&typeof p.title==='string'&&p.count>0&&(p.no!=='own'||Array.isArray(p.mine)&&p.mine.length===25&&(p.editing||Array.isArray(p.done)))&&p.marks&&typeof p.marks==='object';
+const goodPlay=p=>p&&Array.isArray(p.lists)&&p.lists.length&&p.lists.every(l=>typeof l.text==='string')&&(p.li===-1||!!p.lists[p.li])&&p.saved&&typeof p.text==='string'&&typeof p.title==='string'&&p.count>0&&(p.no!=='own'||Array.isArray(p.mine)&&p.mine.length===25&&(p.editing||Array.isArray(p.done)))&&p.marks&&typeof p.marks==='object';
 const start=d=>{let o=d;if(!good(o))try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(good(o)){S={...S,...o};S.cur=S.lists[S.cur]?S.cur:0;S.count=num(S.count,100);S.seed=num(S.seed,9999);S.at=num(S.at,100);S.title=String(S.title);if(!goodPlay(S.play))S.play=null}fill();view();mode(history.state?.mode);fromLink()};
+  if(good(o)){S={...S,...o};S.cur=S.lists[S.cur]?S.cur:0;S.count=num(S.count,100);S.seed=num(S.seed,9999);S.at=num(S.at,100);S.title=String(S.title);if(S.play&&!S.play.lists&&typeof S.play.text==='string')Object.assign(S.play,{lists:[{name:S.play.name||'',text:S.play.text}],li:0,saved:{}});if(!goodPlay(S.play))S.play=null}fill();view();mode(history.state?.mode);fromLink()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
