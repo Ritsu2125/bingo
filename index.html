@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BINGOカードメーカー</title>
-<meta name="claude:search" content="お題のリストから5×5のBINGOカードを自動で作るページ。リストを選んで枚数を決めると全員分の違うカードができ、印刷や画像保存ができる。真ん中のFREE、シャッフル番号、リストの一覧確認、追加、編集、文字での共有とバックアップに対応。スマホではマスを押して印を付け、紙なしで遊べる。参加者が自分で曲を選んでカードを作ることもできる。部屋を作ると全員の状況が並ぶ。赤い背景に白いカードを大きく見せる画面。ビンゴカード作成、ビンゴメーカー。">
+<meta name="claude:search" content="お題のリストから5×5のBINGOカードを自動で作るページ。最初に「カードを作成」「カードを印刷」「スマホで遊ぶ」の3つのモードから選ぶ。リストを選んで枚数を決めると全員分の違うカードができ、印刷や画像保存ができる。真ん中のFREE、シャッフル番号、リストの一覧確認、追加、編集、文字での共有とバックアップに対応。スマホではマスを押して印を付け、紙なしで遊べる。参加者が自分で曲を選んでカードを作ることもできる。部屋を作ると全員の状況が並ぶ。赤い背景に白いカードを大きく見せる画面。ビンゴカード作成、ビンゴメーカー。">
 <meta name="description" content="お題のリストから、全員分の違うBINGOカードを自動で作れます。印刷も、スマホで遊ぶこともできます。">
 <meta property="og:title" content="BINGOカードメーカー"><meta property="og:description" content="お題のリストから、全員分の違うBINGOカードを自動で作れます。印刷も、スマホで遊ぶこともできます。"><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23e5392b%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3Crect%20x%3D%2217%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3Crect%20x%3D%225%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%225.5%22%20fill%3D%22%23ffd23f%22/%3E%3C/svg%3E">
@@ -20,7 +20,7 @@ label{display:block;font-weight:700}
 input,select,textarea,button{font:500 16px/1.4 var(--body);color:inherit;border-radius:8px;min-height:44px}
 input:not([type=checkbox]),select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1.5px solid var(--line);background:var(--panel)}
 textarea{min-height:260px;resize:vertical;line-height:1.6}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:24px;min-height:24px;height:24px;accent-color:#e5392b}
 button{border:1.5px solid var(--line);background:var(--panel);padding:8px 16px;font-weight:700;cursor:pointer}
 button.go{background:var(--sun);color:#241210;border-color:var(--sun)}button:disabled{opacity:.45;cursor:default}
@@ -38,8 +38,15 @@ button.go{background:var(--sun);color:#241210;border-color:var(--sun)}button:dis
 summary{min-height:48px;padding:10px 0;cursor:pointer;font-weight:700;overflow-wrap:anywhere}summary span{font-weight:500;color:var(--sub);margin-left:.6em}
 details ol{margin:0 0 14px;padding-left:2.4em;columns:15em;column-gap:28px}details li{break-inside:avoid;overflow-wrap:anywhere}details button{margin-bottom:14px}.edit h3{margin:6px 0 0;font-size:18px}
 [hidden]{display:none!important}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}header button{color:var(--ink)}
-#paste{min-height:120px}#msg{margin:0;font-weight:700}#play{max-width:620px;margin:auto;padding:18px max(3vw,10px) 40px;display:grid;gap:14px;color:#fff}
+main[data-mode=""] [data-m],main[data-mode=make] [data-m]:not([data-m~=make]),main[data-mode=print] [data-m]:not([data-m~=print]),main[data-mode=play] [data-m]:not([data-m~=play]){display:none!important}
+#modes{grid-column:1/-1;display:grid;gap:12px}#modes button{color:var(--ink);border:0;border-radius:14px;padding:20px;text-align:left}#modes b{display:block;font:400 clamp(22px,2.6vw,30px)/1.25 var(--head)}#modes span{display:block;margin-top:6px;font-weight:500}
+@media(min-width:760px){#modes{grid-template-columns:repeat(3,minmax(0,1fr))}main[data-mode=""] #modes button{min-height:210px;align-content:end}}
+main:not([data-mode=""]) #modes{position:sticky;top:0;z-index:2;background:var(--red);padding:8px 0;margin:-8px 0;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+main:not([data-mode=""]) #modes button{padding:8px 4px;text-align:center;border-radius:10px;min-height:48px}main:not([data-mode=""]) #modes b{font:700 clamp(14px,2vw,17px)/1.3 var(--body)}main:not([data-mode=""]) #modes span{display:none}
+#modes button[aria-current]{background:var(--sun);color:#241210}main:not([data-mode=""]) header p{display:none}
+#host{grid-column:auto;align-content:start}#now,#sum{scroll-margin-top:76px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}header button{color:var(--ink)}
+#paste{min-height:120px}#msg{grid-column:1/-1;position:sticky;bottom:12px;z-index:2;margin:0;padding:12px 16px;border-radius:10px;background:#241210;color:#fff;font-weight:700}#msg:empty{padding:0}#play{max-width:620px;margin:auto;padding:18px max(3vw,10px) 40px;display:grid;gap:14px;color:#fff}
 #play h1{margin:0;font-size:clamp(26px,7vw,40px);overflow-wrap:anywhere}#play p{margin:0}#play select{color:var(--ink)}#pstat{font:400 22px/1.3 var(--head)}#play .row button{color:var(--ink)}
 #board{container-type:inline-size;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:solid #1c1110;border-width:1.5px 0 0 1.5px;color-scheme:light}
 #board button{height:18.5cqw;min-height:0;padding:0 1px;border:solid #1c1110;border-width:0 1.5px 1.5px 0;border-radius:0;background:#fff;color:#1c1110;font-weight:700;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict;touch-action:manipulation}
@@ -57,21 +64,30 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 .sheet{break-after:page;display:grid;gap:9mm}.sheet:last-child{break-after:auto}.sheet .card{padding:0;border-radius:0;width:190mm;break-inside:avoid}.sheet .top b{font-size:22pt}
 .grid .free{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<main>
-<header><h1>BINGOカードメーカー</h1><p>リストと枚数を決めると、全員分の違うカードができます。</p><button type="button" id="jump">受け取った文字で参加する</button><button type="button" id="resume" hidden>部屋に戻る</button></header>
-<form id="f">
+<main data-mode="">
+<header><div><h1>BINGOカードメーカー</h1><p>全員分の違うカードを、自動で作れます。やりたいことを選んでください。</p></div><button type="button" id="resume" hidden></button></header>
+<nav id="modes" aria-label="モード"><button type="button" data-go="make"><b>カードを作成</b><span>リスト、枚数、FREEを決めます。曲の追加や編集もここです。</span></button><button type="button" data-go="print"><b>カードを印刷</b><span>A4の紙に2枚ずつ並べます。1枚だけ画像にもできます。</span></button><button type="button" data-go="play"><b>スマホで遊ぶ</b><span>紙なしで遊べます。友達を招待する人も、招待された人もここです。</span></button></nav>
+<form id="f" data-m="make print play">
 <label>使うリスト<select id="list"></select></label>
-<label>カードのタイトル<input id="title" maxlength="30"></label>
+<label data-m="make">カードのタイトル<input id="title" maxlength="30"></label>
 <div class="two"><label>カード枚数<input id="count" type="number" inputmode="numeric" min="1" max="100"></label>
-<label>シャッフル番号<input id="seed" type="number" inputmode="numeric" min="1" max="9999"></label></div>
-<label class="check"><input id="free" type="checkbox">真ん中をFREEにする</label>
+<label data-m="make">シャッフル番号<input id="seed" type="number" inputmode="numeric" min="1" max="9999"></label></div>
+<label class="check" data-m="make"><input id="free" type="checkbox">真ん中をFREEにする</label>
+<label class="check" data-m="play"><input id="pickable" type="checkbox">参加者が自分で曲を選べるようにする</label>
 <p id="status" role="status"></p>
-<div class="row"><button type="button" id="shuffle">シャッフル</button><button type="button" id="out" class="go">印刷する</button><button type="button" id="shot">この1枚を画像にする</button></div>
-<p class="note">同じリスト・同じシャッフル番号なら、いつでも同じカードを作り直せます。印刷はA4に2枚ずつです。</p>
+<div class="row" data-m="make"><button type="button" id="shuffle" class="go">シャッフル</button></div>
+<div class="row" data-m="print"><button type="button" id="out" class="go">印刷する</button><button type="button" id="shot">この1枚を画像にする</button></div>
+<p class="note" data-m="make">同じリスト・同じシャッフル番号なら、いつでも同じカードを作り直せます。</p>
+<p class="note" data-m="print play">タイトル、FREE、シャッフル番号は「カードを作成」で変えられます。</p>
 </form>
-<section class="stage" aria-label="カードの見本"><div id="view"></div>
+<section class="stage" data-m="make print" aria-label="カードの見本"><div id="view"></div>
 <div class="row"><button type="button" id="prev">前のカード</button><span id="pos"></span><button type="button" id="next">次のカード</button></div></section>
-<section class="edit"><h2>リストの編集</h2>
+<section class="edit" id="host" data-m="play"><h2>遊び始める</h2>
+<h3>友達を招待する</h3><p class="note">今のリストと設定をまとめて渡します。番号のカードを使うときは、番号が重ならないように、先に割り当ててください。</p>
+<div class="row"><button type="button" id="mkroom" class="go" hidden>部屋を作る（全員の状況が見える）</button><button type="button" id="clink" hidden>参加用のリンクをコピー</button><button type="button" id="cplay" class="go">参加用の文字をコピー</button></div>
+<h3>この端末だけで遊ぶ</h3>
+<div class="row"><button type="button" id="self">この端末で遊ぶ</button></div></section>
+<section class="edit" data-m="make"><h2>リストの編集</h2>
 <h3 id="sum">今あるリスト</h3><p class="note">名前を押すと中身を確認できます。見るだけなら、作成中のカードは変わりません。</p>
 <div id="all"></div>
 <h3 id="now"></h3>
@@ -79,15 +95,12 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <label>お題（1行に1つ）<textarea id="items" spellcheck="false"></textarea></label>
 <div class="row"><button type="button" id="add">新しいリストを作る</button><button type="button" id="del">このリストを削除</button><button type="button" id="undo" hidden>削除を取り消す</button></div>
 <p class="note">変更はこの端末のブラウザに自動で保存されます。ほかの人の画面には反映されません。お題を変えると、同じ番号でもカードの中身が変わります。</p></section>
-<section class="edit"><h2>共有とバックアップ</h2>
-<h3>スマホで遊んでもらう</h3><p class="note">今のリスト・枚数・シャッフル番号・FREEの設定をまとめて渡します。受け取った人は、自分のカード番号を選んで遊べます。番号のカードを使うときは、番号が重ならないように、先に割り当ててください。</p>
-<label class="check"><input id="pickable" type="checkbox">参加者が自分で曲を選べるようにする</label>
-<div class="row"><button type="button" id="mkroom" class="go" hidden>部屋を作る（全員の状況が見える）</button><button type="button" id="cplay" class="go">参加用の文字をコピー</button><button type="button" id="clink" hidden>参加用のリンクをコピー</button><button type="button" id="self">この端末で遊ぶ</button></div>
-<h3>リストを渡す・保存しておく</h3><p class="note">コピーした文字をLINEやメモに貼り付けておけば、別の端末でも読み込めます。</p>
-<div class="row"><button type="button" id="cone">このリストをコピー</button><button type="button" id="call">すべてのリストをコピー</button></div>
-<h3>受け取った文字を読み込む</h3><label>コピーした文字を全部貼り付けてください<textarea id="paste" spellcheck="false"></textarea></label>
-<div class="row"><button type="button" id="load">読み込む</button></div><p class="note">リストは新しく追加されます。今あるリストは消えません。</p>
-<p id="msg" role="status"></p></section>
+<section class="edit" data-m="make play"><h2 data-m="play">招待された人</h2><p class="note" data-m="play">届いたリンクは、押すだけで参加できます。文字が届いたときは、ここに貼り付けてください。</p>
+<h2 data-m="make">リストの共有とバックアップ</h2><p class="note" data-m="make">コピーした文字をLINEやメモに貼り付けておけば、別の端末でも読み込めます。読み込んだリストは新しく追加され、今あるリストは消えません。</p>
+<div class="row" data-m="make"><button type="button" id="cone">このリストをコピー</button><button type="button" id="call">すべてのリストをコピー</button></div>
+<label>届いた文字を全部貼り付けてください<textarea id="paste" spellcheck="false"></textarea></label>
+<div class="row"><button type="button" id="load">読み込む</button></div></section>
+<p id="msg" role="status"></p>
 </main>
 <section id="play" hidden><h1 id="ptitle"></h1>
 <label>使うカード<select id="pno"></select></label>
@@ -95,7 +108,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <p id="phelp"></p>
 <div id="picker" hidden><div class="row"><button type="button" id="pstart" class="go">このカードで遊ぶ</button><button type="button" id="pauto">残りをおまかせ</button><button type="button" id="pmix">並びを混ぜる</button></div>
 <label>曲を探す<input id="find" type="search" autocomplete="off"></label><div id="songs"></div></div>
-<div class="row"><button type="button" id="pedit" hidden>曲を選び直す</button><button type="button" id="pclear">印を全部消す</button><button type="button" id="pundo" hidden>消した印を戻す</button><button type="button" id="pback">カード作成の画面へ</button></div>
+<div class="row"><button type="button" id="pedit" hidden>曲を選び直す</button><button type="button" id="pclear">印を全部消す</button><button type="button" id="pundo" hidden>消した印を戻す</button><button type="button" id="pback">メニューに戻る</button></div>
 <div id="room" hidden><h2>参加者の状況</h2><p id="rstat" role="status"></p>
 <div class="row"><label>ニックネーム<input id="nick" maxlength="16" autocomplete="off"></label><button type="button" id="rjoin" class="go">この名前で参加</button></div>
 <p class="note">ニックネームとカードの状況は、部屋のリンクを知っている人に見えます。本名は入れないでください。</p>
@@ -199,10 +212,10 @@ $('add').onclick=()=>{S.lists.push({name:'新しいリスト'+(S.lists.length+1)
 $('del').onclick=()=>{gone=[S.cur,L()];S.lists.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);S.at=1;fill();$('undo').hidden=false};
 $('undo').onclick=()=>{S.lists.splice(gone[0],0,gone[1]);S.cur=gone[0];$('undo').hidden=true;fill()};
 // 共有
-const say=t=>{$('msg').textContent=t;$('msg').scrollIntoView({block:'nearest'})};
-const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch(e){$('paste').value=t;$('paste').focus();$('paste').select();say('自動でコピーできませんでした。上の欄に出した文字を、手でコピーしてください')}};
+const say=t=>{$('msg').textContent=t};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch(e){$('paste').value=t;$('paste').focus();$('paste').select();say('自動でコピーできませんでした。貼り付け欄に出した文字を、手でコピーしてください')}};
 const ready=()=>{const n=songs(L()),need=S.free?24:25;if(n>=need)return true;say(`お題があと${need-n}個必要です`);return false};
-$('cplay').onclick=()=>ready()&&copy('BINGOカードメーカーを開いて「受け取った文字を読み込む」に、この文字を全部貼り付けてください。\n'+packGame(G()),'参加用の文字をコピーしました。LINEなどに貼り付けて送ってください');
+$('cplay').onclick=()=>ready()&&copy('BINGOカードメーカーで「スマホで遊ぶ」を選び、「招待された人」の欄に、この文字を全部貼り付けてください。\n'+packGame(G()),'参加用の文字をコピーしました。LINEなどに貼り付けて送ってください');
 $('cone').onclick=()=>copy(packLists([L()]),`「${L().name}」をコピーしました`);
 $('call').onclick=()=>copy(packLists(S.lists),`${S.lists.length}つのリストをコピーしました。メモなどに貼り付けて保存してください`);
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
@@ -210,7 +223,6 @@ const enc=async t=>btoa(String.fromCharCode(...await pipe(new TextEncoder().enco
 const dec=async c=>new TextDecoder().decode(await pipe(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),new DecompressionStream('deflate-raw')));
 $('clink').hidden=framed||!/^http/.test(location.protocol)||!self.CompressionStream;
 $('clink').onclick=async()=>{if(ready())copy(location.origin+location.pathname+'#join-'+await enc(packGame(G())),'参加用のリンクをコピーしました')};
-$('jump').onclick=()=>{$('paste').scrollIntoView({block:'center'});$('paste').focus({preventScroll:true})};
 $('load').onclick=()=>{const v=$('paste').value.match(/#room-(\w{10})/);if(v){$('paste').value='';enter(v[1]);return}const u=unpack($('paste').value);
   if(u.game){$('paste').value='';join(u.game);return}
   if(u.broken||!u.lists.length){say(u.broken?'文字が途中で切れているようです。もう一度全部コピーしてください':'文字を貼り付けてから押してください');return}
@@ -223,7 +235,7 @@ const join=g=>{const n=clean(g.text).filter(Boolean).length;if(n<(g.free?24:25))
   S.play=sameGame(S.play,g)?{...S.play,on:true}:{...g,on:true,no:0,marks:{}};wiped=null;view();scrollTo(0,0)};
 let wiped=null;
 const view=()=>{const p=S.play,on=!!p?.on;$('play').hidden=!on;document.querySelector('main').hidden=on;
-  $('room').hidden=!on||!p.room;if(on){$('ptitle').textContent=p.title||'BINGO';$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable?'<option value="own">自分で曲を選んで作る</option>':'')+Array.from({length:p.count},(_,i)=>`<option value="${i+1}">No. ${i+1}</option>`).join('');$('pno').value=p.no;board()}save()};
+  $('room').hidden=!on||!p.room;$('resume').hidden=on||!(p?.room||p?.no);$('resume').textContent=p?.room?'部屋に戻る':'遊んでいたカードに戻る';if(on){$('ptitle').textContent=p.title||'BINGO';$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable?'<option value="own">自分で曲を選んで作る</option>':'')+Array.from({length:p.count},(_,i)=>`<option value="${i+1}">No. ${i+1}</option>`).join('');$('pno').value=p.no;board()}save()};
 const marks=()=>{const p=S.play,m=new Set(p.marks[p.no]||[]);if(p.free)m.add(12);return m};
 const board=()=>{const p=S.play;$('board').hidden=$('pclear').hidden=!p.no;$('pundo').hidden=!wiped||wiped[0]!==p.no;
   const own=p.no==='own',ed=own&&p.editing;$('picker').hidden=!ed;$('pedit').hidden=!own||ed;if(ed){$('pclear').hidden=true;$('pundo').hidden=true;pick();return}
@@ -252,8 +264,15 @@ $('board').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c===unde
 $('pno').onchange=e=>{setTimeout(()=>net&&S.play.room&&showPeers());const p=S.play,v=e.target.value;p.no=v==='own'?v:+v;if(v==='own'&&!p.mine){p.mine=Array(25).fill('');if(p.free)p.mine[12]='FREE';p.editing=true}board();save()};
 $('pclear').onclick=()=>{const p=S.play;wiped=[p.no,p.marks[p.no]];p.marks[p.no]=[];$('pundo').hidden=false;paintMarks();save()};
 $('pundo').onclick=()=>{S.play.marks[wiped[0]]=wiped[1];wiped=null;$('pundo').hidden=true;paintMarks();save()};
-$('pback').onclick=()=>{S.play.on=false;view();draw();$('resume').hidden=!S.play.room};
-$('resume').onclick=()=>{S.play.on=true;$('resume').hidden=true;view();if(S.play.room)net?showPeers():enter(S.play.room)};
+// モード。選んだものは履歴に入れ、戻るボタンと再読み込みに対応する
+const MODES=['make','print','play'],main=document.querySelector('main');
+const mode=m=>{m=MODES.includes(m)?m:'';main.dataset.mode=m;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===m?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));say('');scrollTo(0,0)};
+const go=m=>{if(m===main.dataset.mode)return;try{history.pushState({mode:m},'')}catch(e){}mode(m)};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
+const quit=()=>{S.play.on=false;view();draw()};
+addEventListener('popstate',e=>{if(location.hash)return;if(S.play?.on)quit();mode(e.state?.mode)});
+$('pback').onclick=()=>{quit();go('')};
+$('resume').onclick=()=>{S.play.on=true;view();scrollTo(0,0);if(S.play.room)net?showPeers():enter(S.play.room)};
 $('self').onclick=()=>ready()&&join(G());
 // 部屋（Firebase）
 const live=!!FB&&!framed&&/^http/.test(location.protocol);$('mkroom').hidden=!live;if(live)$('cplay').className='';
@@ -292,11 +311,11 @@ const fromLink=async()=>{const q=location.hash.match(/^#room-(\w{10})$/);if(q&&!
   if(S.play?.on&&S.play.room&&!net){if(live){rsay('部屋につないでいます');enter(S.play.room)}else{S.play.room='';view()}}
   const m=location.hash.match(/^#join-([\w-]+)$/);if(!m||framed)return;let u=null;try{u=unpack(await dec(m[1]))}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  if(u?.game)join(u.game);else{if(S.play)S.play.on=false;view();say('リンクが途中で切れているようです。もう一度送ってもらってください');$('msg').scrollIntoView({block:'center'})}};
+  if(u?.game)join(u.game);else{if(S.play)S.play.on=false;view();say('リンクが途中で切れているようです。もう一度送ってもらってください')}};
 addEventListener('hashchange',fromLink);
 const goodPlay=p=>p&&typeof p.text==='string'&&typeof p.title==='string'&&p.count>0&&(p.no!=='own'||Array.isArray(p.mine)&&p.mine.length===25&&(p.editing||Array.isArray(p.done)))&&p.marks&&typeof p.marks==='object';
 const start=d=>{let o=d;if(!good(o))try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(good(o)){S={...S,...o};S.cur=S.lists[S.cur]?S.cur:0;S.count=num(S.count,100);S.seed=num(S.seed,9999);S.at=num(S.at,100);S.title=String(S.title);if(!goodPlay(S.play))S.play=null}fill();view();fromLink()};
+  if(good(o)){S={...S,...o};S.cur=S.lists[S.cur]?S.cur:0;S.count=num(S.count,100);S.seed=num(S.seed,9999);S.at=num(S.at,100);S.title=String(S.title);if(!goodPlay(S.play))S.play=null}fill();view();mode(history.state?.mode);fromLink()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
