@@ -51,7 +51,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;a
 #board{container-type:inline-size;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:solid #1c1110;border-width:1.5px 0 0 1.5px;color-scheme:light}
 #board button{height:18.5cqw;min-height:0;padding:0 1px;border:solid #1c1110;border-width:0 1.5px 1.5px 0;border-radius:0;background:#fff;color:#1c1110;font-weight:700;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict;touch-action:manipulation}
 #board button[aria-pressed=true]{background:radial-gradient(circle,#ff9c90 0 62%,#fff 64%)}#board button.hit{background:radial-gradient(circle,#ff9c90 0 62%,#ffd23f 64%)}
-#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700}#offer span{overflow-wrap:anywhere}#picker h2{margin:6px 0 0;font:400 22px/1.3 var(--head);overflow-wrap:anywhere}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700}#offer span{overflow-wrap:anywhere}#pnolab{display:grid;gap:8px}#how{display:flex;flex-wrap:wrap;gap:8px}#how button{flex:1 1 150px;color:var(--ink);min-height:52px}#how button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#241210}#picker h2{margin:6px 0 0;font:400 22px/1.3 var(--head);overflow-wrap:anywhere}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 #songs button{color:var(--ink);text-align:left;font-weight:500;overflow-wrap:anywhere}#songs button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#241210;font-weight:700}#play button.go{color:#241210}
 #room{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px}#room h2{margin:0;font:400 22px/1.2 var(--head)}#room .row label{flex:1 1 200px}#play #room .note{color:var(--sub)}
 #peers{display:grid;gap:8px}#peers button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;text-align:left;width:100%}#peers button:disabled{opacity:.7}#peers b{overflow-wrap:anywhere}#peers span{font-weight:500}#peers .win{background:var(--sun);border-color:var(--sun);color:#241210}
@@ -73,13 +73,13 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <label data-m="make">カードのタイトル<input id="title" maxlength="30"></label>
 <div class="two" data-m="make print"><label>カード枚数<input id="count" type="number" inputmode="numeric" min="1" max="100"></label>
 <label data-m="make">シャッフル番号<input id="seed" type="number" inputmode="numeric" min="1" max="9999"></label></div>
-<label class="check" data-m="make"><input id="free" type="checkbox">真ん中をFREEにする</label>
-<label class="check" data-m="play"><input id="pickable" type="checkbox">参加者が、選んだリストから自分で曲を選べるようにする</label>
+<label class="check" data-m="make play"><input id="free" type="checkbox">真ん中をFREEにする</label>
 <p id="status" role="status"></p>
 <div class="row" data-m="make"><button type="button" id="shuffle" class="go">シャッフル</button></div>
 <div class="row" data-m="print"><button type="button" id="out" class="go">印刷する</button><button type="button" id="shot">この1枚を画像にする</button></div>
 <p class="note" data-m="make">同じリスト・同じシャッフル番号なら、いつでも同じカードを作り直せます。</p>
-<p class="note" data-m="print play">タイトル、FREE、シャッフル番号は「カードを作成」で変えられます。</p>
+<p class="note" data-m="print">タイトル、FREE、シャッフル番号は「カードを作成」で変えられます。</p>
+<p class="note" data-m="play">タイトルとシャッフル番号は「カードを作成」で変えられます。部屋を作った後の変更は、その部屋には反映されません。</p>
 </form>
 <section class="stage" data-m="make print" aria-label="カードの見本"><div id="view"></div>
 <div class="row"><button type="button" id="prev">前のカード</button><span id="pos"></span><button type="button" id="next">次のカード</button></div></section>
@@ -105,7 +105,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 </main>
 <section id="play" hidden><h1 id="ptitle"></h1>
 <label>1. 曲リストを選ぶ<select id="plist"></select></label>
-<label id="pnolab">2. カードを選ぶ<select id="pno"></select></label>
+<div id="pnolab" role="group" aria-labelledby="step2"><b id="step2">2. カードを選ぶ</b><div id="how"><button type="button" id="howown">自分で曲を選ぶ</button><button type="button" id="hownum">番号のカード</button></div><label id="numlab">カードの番号<select id="pno"></select></label></div>
 <p id="pstat" role="status"></p><div id="board"></div>
 <p id="phelp"></p>
 <div id="picker" hidden><div class="row"><button type="button" id="pstart" class="go">このカードで遊ぶ</button><button type="button" id="pauto">残りをおまかせ</button><button type="button" id="pmix">並びを混ぜる</button></div>
@@ -183,7 +183,7 @@ const offered=()=>S.lists.filter(l=>!l.off&&songs(l)>=need());
 const offers=()=>{$('offer').innerHTML=S.lists.map((l,i)=>{const n=songs(l),ok=n>=need();return`<label class="check"><input type="checkbox" data-l="${i}"${ok&&!l.off?' checked':''}${ok?'':' disabled'}><span>${esc(l.name||'名前なし')}（${n}曲${ok?'':`・あと${need()-n}曲必要`}）</span></label>`}).join('')};
 $('offer').onchange=e=>{S.lists[e.target.dataset.l].off=!e.target.checked;check();save()};
 const names=()=>{$('list').innerHTML=S.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('list').value=S.cur;offers()};
-const fill=()=>{names();for(const k of['title','count','seed'])$(k).value=S[k];$('free').checked=S.free;$('pickable').checked=S.pickable;$('name').value=L().name;$('items').value=L().text;$('del').disabled=S.lists.length<2;draw()};
+const fill=()=>{names();for(const k of['title','count','seed'])$(k).value=S[k];$('free').checked=S.free;$('name').value=L().name;$('items').value=L().text;$('del').disabled=S.lists.length<2;draw()};
 const sheets=()=>{const p=S.play;if(p?.on){$('print').innerHTML=p.no&&(p.no!=='own'||p.done)?`<div class="sheet">${html(p.no,p)}</div>`:'';return}let h='';for(let i=1;i<=S.count;i+=2)h+=`<div class="sheet">${html(i)}${i<S.count?html(i+1):''}</div>`;$('print').innerHTML=h};
 addEventListener('beforeprint',sheets);
 // 画像
@@ -209,7 +209,6 @@ $('f').onsubmit=e=>e.preventDefault();
 $('list').onchange=e=>{S.cur=+e.target.value;S.at=1;fill()};
 $('title').oninput=e=>{S.title=e.target.value;draw()};
 for(const[k,m]of[['count',100],['seed',9999]]){$(k).oninput=e=>{if(e.target.value){S[k]=num(e.target.value,m);draw()}};$(k).onchange=e=>{e.target.value=S[k]}}
-$('pickable').onchange=e=>{S.pickable=e.target.checked;save()};
 $('free').onchange=e=>{S.free=e.target.checked;draw()};
 $('shuffle').onclick=()=>{let n;do n=1+Math.floor(Math.random()*9999);while(n===S.seed);S.seed=$('seed').value=n;draw()};
 $('prev').onclick=()=>{S.at--;draw()};$('next').onclick=()=>{S.at++;draw()};
@@ -224,7 +223,7 @@ const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catc
 const ready=()=>{if(offered().length)return true;say('参加者が選べる曲リストを、1つ以上選んでください');return false};
 // 参加者に渡す内容。選べるリストを全部入れる
 const MAX=100;
-const H=()=>({title:S.title,count:MAX,seed:S.seed,free:S.free,pickable:S.pickable,lists:offered().map(l=>({name:l.name,text:l.text}))});
+const H=()=>({title:S.title,count:MAX,seed:S.seed,free:S.free,pickable:true,lists:offered().map(l=>({name:l.name,text:l.text}))});
 $('cplay').onclick=()=>ready()&&copy('BINGOカードメーカーで「スマホで遊ぶ」を選び、「招待された人」の欄に、この文字を全部貼り付けてください。\n'+packGame(H()),'参加用の文字をコピーしました。LINEなどに貼り付けて送ってください');
 $('cone').onclick=()=>copy(packLists([L()]),`「${L().name}」をコピーしました`);
 $('call').onclick=()=>copy(packLists(S.lists),`${S.lists.length}つのリストをコピーしました。メモなどに貼り付けて保存してください`);
@@ -241,9 +240,9 @@ $('load').onclick=()=>{const v=$('paste').value.match(/#room-(\w{10})/);if(v){$(
   const same=u.lists.length-add;say(add?`${add}つのリストを追加しました${same?`（同じ内容の${same}つは省きました）`:''}`:'同じリストがすでにあります')};
 // 遊ぶ
 const key=p=>JSON.stringify([p.room||'',p.title,p.count,p.seed,p.free,p.pickable,p.lists.map(l=>l.text)]);
-const blank=()=>({no:0,marks:{},mine:null,done:null,editing:false});
+const blank=()=>({num:false,no:0,marks:{},mine:null,done:null,editing:false});
 // 曲リストを切り替える。リストごとにカードと印を覚えておく
-const choose=i=>{const p=S.play;if(p.li>=0)p.saved[p.li]={no:p.no,marks:p.marks,mine:p.mine,done:p.done,editing:p.editing};Object.assign(p,blank(),p.saved[i]||{},i<0?{li:-1,name:'',text:''}:{li:i,name:p.lists[i].name,text:p.lists[i].text});wiped=null;$('find').value=''};
+const choose=i=>{const p=S.play;if(p.li>=0)p.saved[p.li]={num:p.num,no:p.no,marks:p.marks,mine:p.mine,done:p.done,editing:p.editing};Object.assign(p,blank(),p.saved[i]||{},i<0?{li:-1,name:'',text:''}:{li:i,name:p.lists[i].name,text:p.lists[i].text});wiped=null;$('find').value=''};
 const listsOf=g=>g.lists||(g.text.startsWith(HL)?unpack(g.text).lists:[{name:g.name||'',text:g.text}]);
 const join=g=>{const lists=listsOf(g).filter(l=>songs(l)>=(g.free?24:25)).map(l=>({name:l.name,text:l.text}));if(!lists.length){say('お題が足りないため遊べません。もう一度全部コピーしてください');return}
   const n={title:g.title,count:g.count,seed:g.seed,free:g.free,pickable:g.pickable,room:g.room||'',lists};
@@ -251,7 +250,7 @@ const join=g=>{const lists=listsOf(g).filter(l=>songs(l)>=(g.free?24:25)).map(l=
 let wiped=null;
 const view=()=>{const p=S.play,on=!!p?.on;$('play').hidden=!on;document.querySelector('main').hidden=on;
   $('room').hidden=!on||!p.room;$('resume').hidden=on||!(p?.room||p?.no);$('resume').textContent=p?.room?'部屋に戻る':'遊んでいたカードに戻る';if(on){$('ptitle').textContent=p.title||'BINGO';$('plist').innerHTML=(p.li<0?'<option value="-1">選んでください</option>':'')+p.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('plist').value=p.li;cards();board()}save()};
-const cards=()=>{const p=S.play;$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable&&p.li>=0?`<option value="own">自分で選ぶ：${esc(from())}から</option>`:'')+Array.from({length:total()},(_,i)=>numbered(i+1)).join('');$('pno').value=p.no};
+const cards=()=>{const p=S.play;$('pno').innerHTML='<option value="0">選んでください</option>'+Array.from({length:total()},(_,i)=>numbered(i+1)).join('');$('pno').value=+p.no||0};
 const numbered=n=>`<option value="${n}">カード No. ${n}</option>`;
 // 部屋では、今いる人数と同じ枚数。人が減っても自分のカードは残す
 const total=()=>{const p=S.play;return p.room?Math.min(MAX,Math.max(1+peers.filter(x=>x.id!==net?.uid).length,+p.no||0)):p.count};
@@ -259,9 +258,11 @@ const grow=()=>{const o=$('pno'),n=total(),have=()=>[...o.options].filter(x=>+x.
 $('plist').onchange=e=>{choose(+e.target.value);view();if(net&&S.play.room)showPeers()};
 const marks=()=>{const p=S.play,m=new Set(p.marks[p.no]||[]);if(p.free)m.add(12);return m};
 const board=()=>{const p=S.play;$('board').hidden=$('pclear').hidden=!p.no;$('pundo').hidden=!wiped||wiped[0]!==p.no;
-  const own=p.no==='own',ed=own&&p.editing;$('picker').hidden=!ed;$('pedit').hidden=!own||ed;if(ed){$('pclear').hidden=true;$('pundo').hidden=true;pick();return}
+  const own=p.no==='own',ed=own&&p.editing;$('picker').hidden=!ed;$('pedit').hidden=!own||ed;
   $('pnolab').hidden=p.li<0;if(p.li<0){$('board').innerHTML='';$('pstat').textContent='最初に、曲リストを選んでください';$('phelp').textContent='そのリストの曲で、カードを決めます。';return}
-  if(!p.no){$('board').innerHTML='';$('pstat').textContent='次に、カードを選んでください';const free=p.room?'空いている番号':'主催者に決められた番号',sum=p.room?`カードは、今いる人数と同じ${total()}枚です。人が増えると増えます。`:'';$('phelp').textContent=sum+(p.pickable?`${free}を選ぶか、「自分で選ぶ」を選んでください。自分で選ぶときは、${from()}から選びます。`:`${free}を選んでください。`);return}
+  const num=p.no!=='own'&&(p.no>0||p.num||!p.pickable);$('how').hidden=!p.pickable;$('howown').setAttribute('aria-pressed',own);$('hownum').setAttribute('aria-pressed',num);$('numlab').hidden=!num;$('pno').value=+p.no||0;
+  if(ed){$('pclear').hidden=true;$('pundo').hidden=true;pick();return}
+  if(!p.no){$('board').innerHTML='';$('pstat').textContent=num?'カードの番号を選んでください':'次に、カードの決め方を選んでください';const free=p.room?'空いている番号':'主催者に決められた番号',sum=p.room?`カードは、今いる人数と同じ${total()}枚です。人が増えると増えます。`:'';$('phelp').textContent=num?`${sum}${free}を選んでください。`:`「自分で曲を選ぶ」は、${from()}から好きな曲を選んでカードを作ります。「番号のカード」は、自動で作られたカードを使います。`;return}
   $('board').innerHTML=cardOf(p.no,p).map((t,i)=>`<button type="button" data-c="${i}" style="font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');$('phelp').textContent='出たマスを押すと印が付きます。もう一度押すと消えます。'+(own?`${from()}から自分で選んだカードです。曲を変えると、付けた印は消えます。`:'');paintMarks()};
 const paintMarks=()=>{const m=marks(),j=judge(m);[...$('board').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m.has(i));b.className=j.hit.has(i)?'hit':''});
   $('pstat').textContent=(j.bingo?`ビンゴ！ ${j.bingo}列`:'')+(j.bingo&&j.reach?'　':'')+(j.reach?`リーチ ${j.reach}列`:'')||`印 ${m.size}個`;$('pclear').disabled=!(S.play.marks[S.play.no]||[]).length};
@@ -284,7 +285,10 @@ $('pmix').onclick=()=>{const p=S.play,k=slots(),v=mix(k.map(i=>p.mine[i]));k.for
 $('pstart').onclick=()=>{const p=S.play;if(JSON.stringify(p.mine)!==JSON.stringify(p.done)){p.done=[...p.mine];p.marks.own=[];wiped=null}p.editing=false;board();save();scrollTo(0,0)};
 $('pedit').onclick=()=>{S.play.editing=true;S.play.mine=[...S.play.done];$('find').value='';board();save()};
 $('board').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c===undefined)return;const p=S.play,i=+c;if(p.free&&i===12)return;if(p.no==='own'&&p.editing){if(p.mine[i]){p.mine[i]='';pick();save()}return}const m=new Set(p.marks[p.no]||[]);m.has(i)?m.delete(i):m.add(i);p.marks[p.no]=[...m];wiped=null;$('pundo').hidden=true;paintMarks();save()};
-$('pno').onchange=e=>{setTimeout(()=>net&&S.play.room&&showPeers());const p=S.play,v=e.target.value;p.no=v==='own'?v:+v;if(v==='own'&&!p.mine){p.mine=Array(25).fill('');if(p.free)p.mine[12]='FREE';p.editing=true}board();save()};
+$('pno').onchange=e=>setNo(+e.target.value);
+$('howown').onclick=()=>{if(S.play.no!=='own')setNo('own')};
+$('hownum').onclick=()=>{if(S.play.no==='own'||!S.play.num)setNo(+S.play.no||0)};
+const setNo=v=>{setTimeout(()=>net&&S.play.room&&showPeers());const p=S.play;p.no=v;p.num=v!=='own';if(v==='own'&&!p.mine){p.mine=Array(25).fill('');if(p.free)p.mine[12]='FREE';p.editing=true}board();save()};
 $('pclear').onclick=()=>{const p=S.play;wiped=[p.no,p.marks[p.no]];p.marks[p.no]=[];$('pundo').hidden=false;paintMarks();save()};
 $('pundo').onclick=()=>{S.play.marks[wiped[0]]=wiped[1];wiped=null;$('pundo').hidden=true;paintMarks();save()};
 // モード。選んだものは履歴に入れ、戻るボタンと再読み込みに対応する
