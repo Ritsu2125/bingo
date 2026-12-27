@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BINGOカードメーカー</title>
+<meta name="claude:search" content="お題のリストから5×5のBINGOカードを自動で作るページ。リストを選んで枚数を決めると全員分の違うカードができ、印刷や画像保存ができる。真ん中のFREE、シャッフル番号、リストの一覧確認、追加、編集、文字での共有とバックアップに対応。スマホではマスを押して印を付け、紙なしで遊べる。参加者が自分で曲を選んでカードを作ることもできる。部屋を作ると全員の状況が並ぶ。赤い背景に白いカードを大きく見せる画面。ビンゴカード作成、ビンゴメーカー。">
+<meta name="description" content="お題のリストから、全員分の違うBINGOカードを自動で作れます。印刷も、スマホで遊ぶこともできます。">
+<meta property="og:title" content="BINGOカードメーカー"><meta property="og:description" content="お題のリストから、全員分の違うBINGOカードを自動で作れます。印刷も、スマホで遊ぶこともできます。"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23e5392b%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3Crect%20x%3D%2217%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3Crect%20x%3D%225%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2210%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%225.5%22%20fill%3D%22%23ffd23f%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#e5392b,#8f1d15);--panel:light-dark(#fff,#241614);--ink:light-dark(#241210,#fbeeea);--sub:light-dark(#75534e,#cfaea8);--line:light-dark(#d9b9b3,#5f3e39);--sun:#ffd23f;--body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;--head:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:500 16px/1.55 var(--body);overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 40px;display:grid;gap:22px 32px;grid-template-columns:minmax(0,1fr)}
+header{color:#fff}h1{font:400 clamp(30px,5vw,48px)/1.1 var(--head);margin:0 0 6px;word-break:auto-phrase}header p{margin:0;max-width:40em}
+@media(min-width:860px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}header{grid-column:1/-1}}
+form,.edit{background:var(--panel);border-radius:14px;padding:18px}
+form{display:grid;gap:14px;align-content:start}
+label{display:block;font-weight:700}
+input,select,textarea,button{font:500 16px/1.4 var(--body);color:inherit;border-radius:8px;min-height:44px}
+input:not([type=checkbox]),select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1.5px solid var(--line);background:var(--panel)}
+textarea{min-height:260px;resize:vertical;line-height:1.6}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:24px;min-height:24px;height:24px;accent-color:#e5392b}
+button{border:1.5px solid var(--line);background:var(--panel);padding:8px 16px;font-weight:700;cursor:pointer}
+button.go{background:var(--sun);color:#241210;border-color:var(--sun)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #1b7fd4;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{margin:0;font-size:14px;color:var(--sub)}#status{margin:0;font-weight:700}#status.bad{color:light-dark(#b3170b,#ffa79d)}
+.stage{align-self:start}.stage .row{justify-content:space-between;margin-top:14px;color:#fff;font-weight:700}.stage button{color:var(--ink)}
+.card{container-type:inline-size;background:#fff;color:#1c1110;color-scheme:light;border-radius:10px;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.top b{font:400 clamp(20px,6cqw,40px)/1.2 var(--head);overflow-wrap:anywhere}.top span{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:solid #1c1110;border-width:1.5px 0 0 1.5px;margin-top:8px}
+.grid div{border:solid #1c1110;border-width:0 1.5px 1.5px 0;height:12cqw;display:grid;place-items:center;text-align:center;line-height:1.3;padding:0 .5cqw;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict;overflow:hidden}
+.grid .free{background:var(--sun);font-family:var(--head)}
+.edit{grid-column:1/-1;display:grid;gap:14px}.edit h2{margin:0;font:400 24px/1.2 var(--head)}
+#all{display:grid;gap:10px}details{border:1.5px solid var(--line);border-radius:8px;padding:0 14px}details.now{border-color:var(--sun);border-width:3px}
+summary{min-height:48px;padding:10px 0;cursor:pointer;font-weight:700;overflow-wrap:anywhere}summary span{font-weight:500;color:var(--sub);margin-left:.6em}
+details ol{margin:0 0 14px;padding-left:2.4em;columns:15em;column-gap:28px}details li{break-inside:avoid;overflow-wrap:anywhere}details button{margin-bottom:14px}.edit h3{margin:6px 0 0;font-size:18px}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}header button{color:var(--ink)}
+#paste{min-height:120px}#msg{margin:0;font-weight:700}#play{max-width:620px;margin:auto;padding:18px max(3vw,10px) 40px;display:grid;gap:14px;color:#fff}
+#play h1{margin:0;font-size:clamp(26px,7vw,40px);overflow-wrap:anywhere}#play p{margin:0}#play select{color:var(--ink)}#pstat{font:400 22px/1.3 var(--head)}#play .row button{color:var(--ink)}
+#board{container-type:inline-size;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:solid #1c1110;border-width:1.5px 0 0 1.5px;color-scheme:light}
+#board button{height:18.5cqw;min-height:0;padding:0 1px;border:solid #1c1110;border-width:0 1.5px 1.5px 0;border-radius:0;background:#fff;color:#1c1110;font-weight:700;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict;touch-action:manipulation}
+#board button[aria-pressed=true]{background:radial-gradient(circle,#ff9c90 0 62%,#fff 64%)}#board button.hit{background:radial-gradient(circle,#ff9c90 0 62%,#ffd23f 64%)}
+#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+#songs button{color:var(--ink);text-align:left;font-weight:500;overflow-wrap:anywhere}#songs button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#241210;font-weight:700}#play button.go{color:#241210}
+#room{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px}#room h2{margin:0;font:400 22px/1.2 var(--head)}#room .row label{flex:1 1 200px}#play #room .note{color:var(--sub)}
+#peers{display:grid;gap:8px}#peers button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;text-align:left;width:100%}#peers b{overflow-wrap:anywhere}#peers span{font-weight:500}#peers .win{background:var(--sun);border-color:var(--sun);color:#241210}
+.grid .on{background:radial-gradient(circle,#ff9c90 0 62%,#fff 64%)}.grid .hit{background:radial-gradient(circle,#ff9c90 0 62%,#ffd23f 64%)}
+dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height:90vh;background:var(--panel);color:var(--ink)}dialog::backdrop{background:#000a}
+#shots img{display:block;width:100%;margin-top:14px;border:1px solid var(--line)}
+#print{display:none}
+@page{size:A4 portrait;margin:10mm}
+@media print{html,body{background:#fff}main,#play,dialog{display:none!important}#print{display:block}
+.sheet{break-after:page;display:grid;gap:9mm}.sheet:last-child{break-after:auto}.sheet .card{padding:0;border-radius:0;width:190mm;break-inside:avoid}.sheet .top b{font-size:22pt}
+.grid .free{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<main>
+<header><h1>BINGOカードメーカー</h1><p>リストと枚数を決めると、全員分の違うカードができます。</p><button type="button" id="jump">受け取った文字で参加する</button><button type="button" id="resume" hidden>部屋に戻る</button></header>
+<form id="f">
+<label>使うリスト<select id="list"></select></label>
+<label>カードのタイトル<input id="title" maxlength="30"></label>
+<div class="two"><label>カード枚数<input id="count" type="number" inputmode="numeric" min="1" max="100"></label>
+<label>シャッフル番号<input id="seed" type="number" inputmode="numeric" min="1" max="9999"></label></div>
+<label class="check"><input id="free" type="checkbox">真ん中をFREEにする</label>
+<p id="status" role="status"></p>
+<div class="row"><button type="button" id="shuffle">シャッフル</button><button type="button" id="out" class="go">印刷する</button><button type="button" id="shot">この1枚を画像にする</button></div>
+<p class="note">同じリスト・同じシャッフル番号なら、いつでも同じカードを作り直せます。印刷はA4に2枚ずつです。</p>
+</form>
+<section class="stage" aria-label="カードの見本"><div id="view"></div>
+<div class="row"><button type="button" id="prev">前のカード</button><span id="pos"></span><button type="button" id="next">次のカード</button></div></section>
+<section class="edit"><h2>リストの編集</h2>
+<h3 id="sum">今あるリスト</h3><p class="note">名前を押すと中身を確認できます。見るだけなら、作成中のカードは変わりません。</p>
+<div id="all"></div>
+<h3 id="now"></h3>
+<label>リストの名前<input id="name" maxlength="30"></label>
+<label>お題（1行に1つ）<textarea id="items" spellcheck="false"></textarea></label>
+<div class="row"><button type="button" id="add">新しいリストを作る</button><button type="button" id="del">このリストを削除</button><button type="button" id="undo" hidden>削除を取り消す</button></div>
+<p class="note">変更はこの端末のブラウザに自動で保存されます。ほかの人の画面には反映されません。お題を変えると、同じ番号でもカードの中身が変わります。</p></section>
+<section class="edit"><h2>共有とバックアップ</h2>
+<h3>スマホで遊んでもらう</h3><p class="note">今のリスト・枚数・シャッフル番号・FREEの設定をまとめて渡します。受け取った人は、自分のカード番号を選んで遊べます。番号のカードを使うときは、番号が重ならないように、先に割り当ててください。</p>
+<label class="check"><input id="pickable" type="checkbox">参加者が自分で曲を選べるようにする</label>
+<div class="row"><button type="button" id="mkroom" class="go" hidden>部屋を作る（全員の状況が見える）</button><button type="button" id="cplay" class="go">参加用の文字をコピー</button><button type="button" id="clink" hidden>参加用のリンクをコピー</button><button type="button" id="self">この端末で遊ぶ</button></div>
+<h3>リストを渡す・保存しておく</h3><p class="note">コピーした文字をLINEやメモに貼り付けておけば、別の端末でも読み込めます。</p>
+<div class="row"><button type="button" id="cone">このリストをコピー</button><button type="button" id="call">すべてのリストをコピー</button></div>
+<h3>受け取った文字を読み込む</h3><label>コピーした文字を全部貼り付けてください<textarea id="paste" spellcheck="false"></textarea></label>
+<div class="row"><button type="button" id="load">読み込む</button></div><p class="note">リストは新しく追加されます。今あるリストは消えません。</p>
+<p id="msg" role="status"></p></section>
+</main>
+<section id="play" hidden><h1 id="ptitle"></h1>
+<label>使うカード<select id="pno"></select></label>
+<p id="pstat" role="status"></p><div id="board"></div>
+<p id="phelp"></p>
+<div id="picker" hidden><div class="row"><button type="button" id="pstart" class="go">このカードで遊ぶ</button><button type="button" id="pauto">残りをおまかせ</button><button type="button" id="pmix">並びを混ぜる</button></div>
+<label>曲を探す<input id="find" type="search" autocomplete="off"></label><div id="songs"></div></div>
+<div class="row"><button type="button" id="pedit" hidden>曲を選び直す</button><button type="button" id="pclear">印を全部消す</button><button type="button" id="pundo" hidden>消した印を戻す</button><button type="button" id="pback">カード作成の画面へ</button></div>
+<div id="room" hidden><h2>参加者の状況</h2><p id="rstat" role="status"></p>
+<div class="row"><label>ニックネーム<input id="nick" maxlength="16" autocomplete="off"></label><button type="button" id="rjoin" class="go">この名前で参加</button></div>
+<p class="note">ニックネームとカードの状況は、部屋のリンクを知っている人に見えます。本名は入れないでください。</p>
+<div id="peers"></div>
+<label>部屋のリンク<input id="rurl" readonly></label>
+<div class="row"><button type="button" id="rcopy">リンクをコピー</button><button type="button" id="rleave"></button></div></div></section>
+<dialog id="dlg"><div class="row" style="justify-content:space-between"><b id="dmsg"></b><button type="button" id="close">閉じる</button></div><div id="shots"></div></dialog>
+<div id="print"></div>
+<script>
+/*LOGIC*/
+const clean=t=>t.split('\n').map(x=>x.trim());
+// Excel版と同じ計算式。行番号は空行も数える
+const makeCard=(rows,no,seed,free)=>{
+  const r=[];rows.forEach((t,i)=>{if(t){const v=Math.sin(seed*12.9898+(i+2)*78.233+no*37.719)*43758.5453;r.push([v-Math.floor(v),t])}});
+  r.sort((a,b)=>b[0]-a[0]);const c=Array.from({length:25},(_,i)=>r[i]?r[i][1]:'');
+  if(free){if(r.length===24)c[24]=r[12][1];c[12]='FREE'}
+  return c};
+const dupes=rows=>{const s=new Set,d=new Set;rows.forEach(t=>{if(!t)return;const k=t.normalize('NFKC').toLowerCase();s.has(k)?d.add(t):s.add(k)});return[...d]};
+const HL='【BINGOリスト】',HP='【BINGO参加】',HE='【ここまで】';
+const packList=l=>HL+l.name.replace(/\n/g,' ')+'\n'+l.text;
+const packLists=a=>a.map(packList).join('\n')+'\n'+HE;
+const packGame=g=>`${HP}枚数=${g.count} 番号=${g.seed} FREE=${g.free?'あり':'なし'} 自由選択=${g.pickable?'あり':'なし'} タイトル=${g.title}\n${packLists([g])}`;
+// 貼り付けた文字を読む。目印がなければ1行1お題のリストとみなす
+const unpack=t=>{let game=null,cur=null,seen=false;const lists=[];
+  for(const x of t.replace(/\r/g,'').split('\n')){const y=x.trim(),m=y.match(/^【BINGO参加】枚数=(\d+) 番号=(\d+) FREE=(あり|なし)(?: 自由選択=(あり|なし))? タイトル=(.*)$/);
+    if(m){game={count:Math.min(100,Math.max(1,+m[1])),seed:Math.min(9999,Math.max(1,+m[2])),free:m[3]==='あり',pickable:m[4]==='あり',title:m[5]};seen=true;cur=null}
+    else if(y.startsWith(HL)){cur={name:y.slice(HL.length),rows:[]};lists.push(cur);seen=true}
+    else if(y===HE)cur=null;else if(cur)cur.rows.push(x)}
+  if(!seen&&t.trim())lists.push({name:'読み込んだリスト',rows:t.trim().split('\n')});
+  const out=lists.map(l=>({name:l.name,text:l.rows.join('\n')})).filter(l=>l.text.trim());
+  return{game:game&&out[0]?{...game,...out[0]}:null,broken:!!game&&!out[0],lists:out}};
+const LINES=[0,1,2,3,4].flatMap(i=>[[0,1,2,3,4].map(j=>i*5+j),[0,1,2,3,4].map(j=>j*5+i)]).concat([[0,6,12,18,24],[4,8,12,16,20]]);
+const judge=on=>{const n=LINES.map(l=>l.filter(i=>on.has(i)).length);return{bingo:n.filter(x=>x===5).length,reach:n.filter(x=>x===4).length,hit:new Set(LINES.filter((l,i)=>n[i]===5).flat())}};
+// 参加者のデータは他人が書いたものなので、形を確かめてから使う
+const readPeer=(id,v)=>{if(!v||typeof v.n!=='string'||typeof v.t!=='string'||!/^[01]{25}$/.test(v.m))return null;const t=v.t.split('\n');if(t.length!==25)return null;
+  const on=new Set([...v.m].flatMap((c,i)=>c==='1'?[i]:[]));return{id,name:v.n.slice(0,16),no:Number.isInteger(v.k)?v.k:0,cells:t,on,...judge(on)}};
+const rank=a=>a.sort((x,y)=>y.bingo-x.bingo||y.reach-x.reach||y.on.size-x.on.size||x.name.localeCompare(y.name,'ja'));
+/*END*/
+{
+const START=[{"name": "リスト1", "text": "ドキッ！こういうのが恋なの？\n銀河鉄道999\nおジャ魔女カーニバル‼\nDeparture!\nようこそジャパリパークへ\nButter-Fly\nウィーアー\nハム太郎とっとこうた\nウィーゴー!\nオトノケ-Otonoke\nシルエット\nBling-Bang-Bang-Born\nのびしろ\nライラック\n100万年の幸せ‼\nミックスナッツ\nあなたに\n栞\n恋人ごっこ\nエジソン\nチョコレイト・ディスコ\nLove so sweet\nHappiness\nTroublemaker\nズッコケ男道\nがむしゃら行進曲\nT.W.L\nYouTubeテーマソング2\nWanteD! WanteD!\n恋\n生きてる生きてく\nOLA!\nミュージック・アワー\nTake me home, Country Roads\nTeenager Forever\n気分上々↑↑\n新宝島\nできっこないを　やらなくちゃ\nHANABI\n星が泳ぐ\nかつて天才だった俺たちへ\n夏色\n\n天体観測\nキミに100パーセント\n島人ぬ宝\n気まぐれロマンティック\nultra soul\n立ち上がリーヨ\nノーダウト\nweeeek\nPOP STAR\nOne Night Carnival\nじょいふる\nわたしの一番かわいいところ\nミラクルショッピング〜ドン・キホーテのテーマ〜\nデイ・ドリーム・ビリーバー\nTogether\nイロトリドリ\n摩訶不思議アドベンチャー\nうまぴょい伝説\nシーソーゲーム\n未来のミュージアム\nTalking Box\nサムライハート\n葛飾ラプソディー\nイケナイ太陽\n学園天国\nチャンパカーナ\nIRIS OUT\nCHEERS\n閃光\nPretender\n360°\nHOT LIMIT\nDIAMONDS\nロマンチシズム\nYouTubeテーマソング\n分かってないよ。\n怪獣\nロマンスがありあまる\n大不正解\nたりないふたり\nピースサイン\nJOIN US\nマルマルモリモリ"}, {"name": "リスト2", "text": "おジャ魔女カーニバル‼\nようこそジャパリパークへ\nウィーアー\nハム太郎とっとこうた\nシルエット\nライラック\n100万年の幸せ‼\nミックスナッツ\n栞\n恋人ごっこ\nLove so sweet\nHappiness\nTroublemaker\nズッコケ男道\nがむしゃら行進曲\nT.W.L\nWanteD! WanteD!\n恋\n生きてる生きてく\nOLA!\nミュージック・アワー\nTeenager Forever\n気分上々↑↑\n新宝島\nHANABI\n夏色\n天体観測\nキミに100パーセント\n気まぐれロマンティック\nultra soul\nweeeek\nOne Night Carnival\nじょいふる\nわたしの一番かわいいところ\nデイ・ドリーム・ビリーバー\nイロトリドリ\n未来のミュージアム\n葛飾ラプソディー\nチャンパカーナ\n360°\nロマンチシズム\nKICK BACK\nブルーベリーナイツ\nウィーゴー！\nアイドル\nPretender\nイケナイ太陽\nピースサイン\nIRIS OUT\nRPG\n美しい鰭\nカブトムシ\n会いにKiTE!\nアイドルライフエクストラパック\nアイドルライフスターターパック\nとくベチュ、して\n超特急逃走中\n絶対アイドル辞めないで\n会心の一撃\nA・RA・SHI\nなんでもないよ、\n愛のレンタル\nかわいいだけじゃだめですか？\nGOOD LUCKY!!\n小さな恋のうた\nインフルエンサー\n好きすぎて滅！\n名前を呼ぶよ\n怪獣の花唄\nできっこないをやらなくちゃ\n以心伝心\nあったかいんだからぁ♪\nTRAIN-TRAIN\n睡蓮花\n沈丁花\n君に届け\nハルノヒ\n桜が降る夜は\nさよならエレジー\n大阪LOVER\n人として\nヤングアダルト\nオレンジ\n扉\nそばかす\n恋愛レボリューション２１\nLOVEマシーン\n恋するフォーチュンクッキー\n高嶺の花子さん"}];
+const $=i=>document.getElementById(i),KEY='bingo-maker-1',esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Firebaseの設定。公開されてよい識別用の値で、データはデータベースのルールで守る
+const FB={apiKey:"AIzaSyC1JGqeyEsH25oE0O5GSOFVlXhRf94Mq4E",authDomain:"music-bingo-b2235.firebaseapp.com",databaseURL:"https://music-bingo-b2235-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"music-bingo-b2235",appId:"1:418031686928:web:e64738a75bdf83a164c195"};
+const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+let framed=true;try{framed=window.top!==window.self}catch(e){}
+let S={lists:START,cur:0,title:'BINGO',count:10,seed:1,free:false,at:1,pickable:true,play:null},gone=null;
+const good=d=>d&&Array.isArray(d.lists)&&d.lists.length&&d.lists.every(l=>typeof l.name==='string'&&typeof l.text==='string');
+const num=(v,max)=>Math.min(max,Math.max(1,Math.floor(+v)||1));
+const L=()=>S.lists[S.cur];
+const wide=t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)<256?.6:1),0);
+// カード幅を100としたときの文字の大きさ
+const size=(t,max=2.9,h=11)=>{const w=wide(t),word=Math.max(...(t.match(/[!-~]+/g)||['']).map(x=>x.length*.64));let s=max;while(s>1.1&&(Math.ceil(w/Math.floor(17/s)+.15)*s*1.3>h||word*s>17.5))s-=.1;return s};
+const G=()=>({title:S.title,count:S.count,seed:S.seed,free:S.free,pickable:S.pickable,name:L().name,text:L().text});
+const cardOf=(no,g=G())=>no==='own'?g.done:makeCard(clean(g.text),no,g.seed,g.free);
+const html=(no,g=G())=>`<div class="card"><div class="top"><b>${esc(g.title)}</b><span>${no==='own'?'自分で選んだカード':'No. '+no}</span></div><div class="grid">${cardOf(no,g).map((t,i)=>`<div${g.free&&i===12?' class="free"':''} style="font-size:${size(t).toFixed(1)}cqw">${esc(t)}</div>`).join('')}</div></div>`;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.play?.on)push()};
+const check=()=>{const rows=clean(L().text),n=rows.filter(Boolean).length,need=S.free?24:25,d=dupes(rows);
+  const ok=n>=need;$('status').className=ok&&!d.length?'':'bad';
+  $('status').textContent=!ok?`あと${need-n}曲必要です（今は${n}曲）`:d.length?`同じお題があります：${d.slice(0,3).join('、')}`:`${n}曲収録。${S.count}枚のカードができました`;
+  $('out').disabled=$('shot').disabled=!ok};
+const open=new Set;
+const all=()=>{$('all').innerHTML=S.lists.map((l,i)=>{const t=clean(l.text).filter(Boolean),c=i===S.cur;return`<details data-i="${i}"${c?' class="now"':''}${open.has(l)?' open':''}><summary>${esc(l.name||'名前なし')}<span>${t.length}曲収録${c?'・使用中':''}</span></summary>${t.length?`<ol>${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p>まだお題がありません。</p>'}${c?'':`<button type="button" data-use="${i}">このリストを使う・編集する</button>`}</details>`}).join('');$('now').textContent=`「${L().name||'名前なし'}」を編集（${songs(L())}曲収録）`;$('sum').textContent=`今あるリスト（${S.lists.length}つ・合計${S.lists.reduce((n,l)=>n+songs(l),0)}曲）`;names()};
+$('all').addEventListener('toggle',e=>{const l=S.lists[e.target.dataset.i];if(l)e.target.open?open.add(l):open.delete(l)},true);
+$('all').onclick=e=>{const i=e.target.dataset.use;if(i===undefined)return;S.cur=+i;S.at=1;fill();$('now').scrollIntoView({block:'start'});$('items').focus({preventScroll:true})};
+const draw=()=>{all();S.at=Math.min(S.at,S.count);$('view').innerHTML=html(S.at);$('pos').textContent=`${S.at} / ${S.count}枚`;$('prev').disabled=S.at<2;$('next').disabled=S.at>=S.count;check();save()};
+const songs=l=>clean(l.text).filter(Boolean).length;
+const names=()=>{$('list').innerHTML=S.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('list').value=S.cur};
+const fill=()=>{names();for(const k of['title','count','seed'])$(k).value=S[k];$('free').checked=S.free;$('pickable').checked=S.pickable;$('name').value=L().name;$('items').value=L().text;$('del').disabled=S.lists.length<2;draw()};
+const sheets=()=>{const p=S.play;if(p?.on){$('print').innerHTML=p.no&&(p.no!=='own'||p.done)?`<div class="sheet">${html(p.no,p)}</div>`:'';return}let h='';for(let i=1;i<=S.count;i+=2)h+=`<div class="sheet">${html(i)}${i<S.count?html(i+1):''}</div>`;$('print').innerHTML=h};
+addEventListener('beforeprint',sheets);
+// 画像
+const lines=(c,t,w)=>{const o=[''];for(const k of t.match(/[!-~]+|[^!-~][ーぁぃぅぇぉっゃゅょァィゥェォッャュョ、。！？‼♪]*/gu)||[]){const n=o.length-1;for(const p of c.measureText(k).width>w?[...k]:[k])o[o.length-1]&&c.measureText(o[o.length-1]+p).width>w?o.push(p.trim()):o[o.length-1]+=p}return o};
+const paint=(c,no,x,y,w)=>{const u=w/100,cw=w/5,ch=12*u,H=getComputedStyle(document.documentElement).getPropertyValue('--head'),B=getComputedStyle(document.documentElement).getPropertyValue('--body');
+  c.fillStyle='#1c1110';c.strokeStyle='#1c1110';c.lineWidth=.25*u;c.textBaseline='middle';c.textAlign='left';let ts=5;do{c.font=`400 ${ts*u}px ${H}`;ts-=.2}while(ts>1.5&&c.measureText(S.title).width>80*u);c.fillText(S.title,x,y+4*u);
+  c.textAlign='right';c.font=`500 ${2.6*u}px ${B}`;c.fillText('No. '+no,x+w,y+4.6*u);c.textAlign='center';
+  cardOf(no).forEach((t,i)=>{const a=x+i%5*cw,b=y+8*u+Math.floor(i/5)*ch,f=S.free&&i===12;if(f){c.fillStyle='#ffd23f';c.fillRect(a,b,cw,ch);c.fillStyle='#1c1110'}c.strokeRect(a,b,cw,ch);
+    let s=size(t),q;do{c.font=`500 ${s*u}px ${f?H:B}`;q=lines(c,t,cw-1.6*u);s-=.1}while(s>1&&q.length*(s+.1)*1.3>11.4);
+    q.forEach((l,j)=>c.fillText(l,a+cw/2,b+ch/2+(j-(q.length-1)/2)*(s+.1)*1.3*u))})};
+const image=(w,h,nos)=>new Promise((ok,no)=>{const v=document.createElement('canvas');v.width=w;v.height=h;const c=v.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);const m=Math.round(w*.048);nos.forEach((n,i)=>paint(c,n,m,m+i*(w-2*m)*.76,w-2*m));v.toBlob(b=>b?ok(b):no(Error('image')),'image/png')});
+let urls=[];
+const show=async(jobs,msg)=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('shots').innerHTML='';$('dmsg').textContent='画像を作っています';$('dlg').showModal();
+  try{const text=S.title+'FREENo.0123456789'+L().text;await Promise.all([document.fonts.load('400 20px "Dela Gothic One"',S.title+'FREE'),document.fonts.load('500 20px "Zen Kaku Gothic New"',text)]).catch(()=>{});
+    for(const j of jobs){const u=URL.createObjectURL(await image(...j));urls.push(u);const i=new Image;i.src=u;i.alt='カード No. '+j[2].join('、');$('shots').append(i);if(!$('dlg').open)return}
+    $('dmsg').textContent=msg}catch(e){$('dmsg').textContent='画像を作れませんでした。もう一度試してください'}};
+const saveTip='画像を長押し（PCは右クリック）で保存できます';
+$('shot').onclick=()=>show([[1200,860,[S.at]]],saveTip);
+$('out').onclick=()=>{if(!framed)return print();const j=[];for(let i=1;i<=S.count;i+=2)j.push([1240,1754,i<S.count?[i,i+1]:[i]]);show(j,'A4の画像です。'+saveTip)};
+if(framed)$('out').textContent='印刷用の画像を作る';
+$('close').onclick=()=>$('dlg').close();
+$('f').onsubmit=e=>e.preventDefault();
+$('list').onchange=e=>{S.cur=+e.target.value;S.at=1;fill()};
+$('title').oninput=e=>{S.title=e.target.value;draw()};
+for(const[k,m]of[['count',100],['seed',9999]]){$(k).oninput=e=>{if(e.target.value){S[k]=num(e.target.value,m);draw()}};$(k).onchange=e=>{e.target.value=S[k]}}
+$('pickable').onchange=e=>{S.pickable=e.target.checked;save()};
+$('free').onchange=e=>{S.free=e.target.checked;draw()};
+$('shuffle').onclick=()=>{let n;do n=1+Math.floor(Math.random()*9999);while(n===S.seed);S.seed=$('seed').value=n;draw()};
+$('prev').onclick=()=>{S.at--;draw()};$('next').onclick=()=>{S.at++;draw()};
+$('name').oninput=e=>{L().name=e.target.value;names();all();save()};
+$('items').oninput=e=>{L().text=e.target.value;draw()};
+$('add').onclick=()=>{S.lists.push({name:'新しいリスト'+(S.lists.length+1),text:''});S.cur=S.lists.length-1;S.at=1;fill();$('name').focus();$('name').select()};
+$('del').onclick=()=>{gone=[S.cur,L()];S.lists.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);S.at=1;fill();$('undo').hidden=false};
+$('undo').onclick=()=>{S.lists.splice(gone[0],0,gone[1]);S.cur=gone[0];$('undo').hidden=true;fill()};
+// 共有
+const say=t=>{$('msg').textContent=t;$('msg').scrollIntoView({block:'nearest'})};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch(e){$('paste').value=t;$('paste').focus();$('paste').select();say('自動でコピーできませんでした。上の欄に出した文字を、手でコピーしてください')}};
+const ready=()=>{const n=songs(L()),need=S.free?24:25;if(n>=need)return true;say(`お題があと${need-n}個必要です`);return false};
+$('cplay').onclick=()=>ready()&&copy('BINGOカードメーカーを開いて「受け取った文字を読み込む」に、この文字を全部貼り付けてください。\n'+packGame(G()),'参加用の文字をコピーしました。LINEなどに貼り付けて送ってください');
+$('cone').onclick=()=>copy(packLists([L()]),`「${L().name}」をコピーしました`);
+$('call').onclick=()=>copy(packLists(S.lists),`${S.lists.length}つのリストをコピーしました。メモなどに貼り付けて保存してください`);
+const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+const enc=async t=>btoa(String.fromCharCode(...await pipe(new TextEncoder().encode(t),new CompressionStream('deflate-raw')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const dec=async c=>new TextDecoder().decode(await pipe(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),new DecompressionStream('deflate-raw')));
+$('clink').hidden=framed||!/^http/.test(location.protocol)||!self.CompressionStream;
+$('clink').onclick=async()=>{if(ready())copy(location.origin+location.pathname+'#join-'+await enc(packGame(G())),'参加用のリンクをコピーしました')};
+$('jump').onclick=()=>{$('paste').scrollIntoView({block:'center'});$('paste').focus({preventScroll:true})};
+$('load').onclick=()=>{const v=$('paste').value.match(/#room-(\w{10})/);if(v){$('paste').value='';enter(v[1]);return}const u=unpack($('paste').value);
+  if(u.game){$('paste').value='';join(u.game);return}
+  if(u.broken||!u.lists.length){say(u.broken?'文字が途中で切れているようです。もう一度全部コピーしてください':'文字を貼り付けてから押してください');return}
+  let add=0;for(const l of u.lists){if(S.lists.some(x=>x.name===l.name&&x.text===l.text))continue;let n=l.name,k=2;while(S.lists.some(x=>x.name===n))n=`${l.name}(${k++})`;S.lists.push({name:n,text:l.text});add++}
+  if(add){S.cur=S.lists.length-1;S.at=1;$('paste').value='';fill()}
+  const same=u.lists.length-add;say(add?`${add}つのリストを追加しました${same?`（同じ内容の${same}つは省きました）`:''}`:'同じリストがすでにあります')};
+// 遊ぶ
+const sameGame=(a,b)=>a&&(a.room||'')===(b.room||'')&&['title','count','seed','free','pickable','text'].every(k=>a[k]===b[k]);
+const join=g=>{const n=clean(g.text).filter(Boolean).length;if(n<(g.free?24:25)){say('お題が足りないため遊べません。もう一度全部コピーしてください');return}
+  S.play=sameGame(S.play,g)?{...S.play,on:true}:{...g,on:true,no:0,marks:{}};wiped=null;view();scrollTo(0,0)};
+let wiped=null;
+const view=()=>{const p=S.play,on=!!p?.on;$('play').hidden=!on;document.querySelector('main').hidden=on;
+  $('room').hidden=!on||!p.room;if(on){$('ptitle').textContent=p.title||'BINGO';$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable?'<option value="own">自分で曲を選んで作る</option>':'')+Array.from({length:p.count},(_,i)=>`<option value="${i+1}">No. ${i+1}</option>`).join('');$('pno').value=p.no;board()}save()};
+const marks=()=>{const p=S.play,m=new Set(p.marks[p.no]||[]);if(p.free)m.add(12);return m};
+const board=()=>{const p=S.play;$('board').hidden=$('pclear').hidden=!p.no;$('pundo').hidden=!wiped||wiped[0]!==p.no;
+  const own=p.no==='own',ed=own&&p.editing;$('picker').hidden=!ed;$('pedit').hidden=!own||ed;if(ed){$('pclear').hidden=true;$('pundo').hidden=true;pick();return}
+  if(!p.no){$('board').innerHTML='';$('pstat').textContent='カード番号を選ぶと始まります';$('phelp').textContent=p.pickable?'主催者に決められた番号を選ぶか、「自分で曲を選んで作る」を選んでください。':'番号は主催者から聞いてください。';return}
+  $('board').innerHTML=cardOf(p.no,p).map((t,i)=>`<button type="button" data-c="${i}" style="font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');$('phelp').textContent='出たマスを押すと印が付きます。もう一度押すと消えます。'+(own?'曲を変えると、付けた印は消えます。':'');paintMarks()};
+const paintMarks=()=>{const m=marks(),j=judge(m);[...$('board').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m.has(i));b.className=j.hit.has(i)?'hit':''});
+  $('pstat').textContent=(j.bingo?`ビンゴ！ ${j.bingo}列`:'')+(j.bingo&&j.reach?'　':'')+(j.reach?`リーチ ${j.reach}列`:'')||`印 ${m.size}個`;$('pclear').disabled=!(S.play.marks[S.play.no]||[]).length};
+// 自分で曲を選ぶ
+const kana=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const pool=()=>[...new Set(clean(S.play.text).filter(Boolean))];
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const slots=()=>S.play.mine.map((t,i)=>i).filter(i=>!(S.play.free&&i===12));
+const pick=()=>{const p=S.play,left=slots().filter(i=>!p.mine[i]).length,all=slots().length,q=kana($('find').value.trim());
+  $('board').innerHTML=p.mine.map((t,i)=>`<button type="button" data-c="${i}"${t?'':' class="none" aria-label="空きマス"'} style="font-size:${size(t||' ',3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');
+  $('pstat').textContent=left?`${all-left} / ${all}曲を選びました`:`${all}曲そろいました`;$('phelp').textContent='下の曲を押すと、空いているマスに左上から入ります。マスを押すと外せます。';
+  $('pstart').disabled=left>0;$('pauto').disabled=!left;$('pmix').disabled=left===all;
+  const hits=pool().filter(t=>kana(t).includes(q));$('songs').innerHTML=hits.map(t=>`<button type="button" aria-pressed="${p.mine.includes(t)}">${esc(t)}</button>`).join('')||'<p>見つかりませんでした。</p>'};
+const put=t=>{const p=S.play,i=p.mine.indexOf(t);if(i>=0)p.mine[i]='';else{const k=slots().find(i=>!p.mine[i]);if(k===undefined){$('pstat').textContent='もう全部埋まっています。先にマスを押して曲を外してください';return}p.mine[k]=t}const y=scrollY;pick();scrollTo(0,y);save()};
+$('songs').onclick=e=>{const b=e.target.closest('button');if(b){const t=b.textContent;put(t);[...$('songs').children].find(x=>x.textContent===t)?.focus({preventScroll:true})}};
+$('find').oninput=()=>pick();
+$('pauto').onclick=()=>{const p=S.play,rest=mix(pool().filter(t=>!p.mine.includes(t)));slots().forEach(i=>{if(!p.mine[i])p.mine[i]=rest.pop()||''});pick();save()};
+$('pmix').onclick=()=>{const p=S.play,k=slots(),v=mix(k.map(i=>p.mine[i]));k.forEach((i,n)=>p.mine[i]=v[n]);pick();save()};
+$('pstart').onclick=()=>{const p=S.play;if(JSON.stringify(p.mine)!==JSON.stringify(p.done)){p.done=[...p.mine];p.marks.own=[];wiped=null}p.editing=false;board();save();scrollTo(0,0)};
+$('pedit').onclick=()=>{S.play.editing=true;S.play.mine=[...S.play.done];$('find').value='';board();save()};
+$('board').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c===undefined)return;const p=S.play,i=+c;if(p.free&&i===12)return;if(p.no==='own'&&p.editing){if(p.mine[i]){p.mine[i]='';pick();save()}return}const m=new Set(p.marks[p.no]||[]);m.has(i)?m.delete(i):m.add(i);p.marks[p.no]=[...m];wiped=null;$('pundo').hidden=true;paintMarks();save()};
+$('pno').onchange=e=>{setTimeout(()=>net&&S.play.room&&showPeers());const p=S.play,v=e.target.value;p.no=v==='own'?v:+v;if(v==='own'&&!p.mine){p.mine=Array(25).fill('');if(p.free)p.mine[12]='FREE';p.editing=true}board();save()};
+$('pclear').onclick=()=>{const p=S.play;wiped=[p.no,p.marks[p.no]];p.marks[p.no]=[];$('pundo').hidden=false;paintMarks();save()};
+$('pundo').onclick=()=>{S.play.marks[wiped[0]]=wiped[1];wiped=null;$('pundo').hidden=true;paintMarks();save()};
+$('pback').onclick=()=>{S.play.on=false;view();draw();$('resume').hidden=!S.play.room};
+$('resume').onclick=()=>{S.play.on=true;$('resume').hidden=true;view();if(S.play.room)net?showPeers():enter(S.play.room)};
+$('self').onclick=()=>ready()&&join(G());
+// 部屋（Firebase）
+const live=!!FB&&!framed&&/^http/.test(location.protocol);$('mkroom').hidden=!live;if(live)$('cplay').className='';
+let net=null,offs=[],peers=[],last='',opened='',timer=0,host=false;
+const rsay=t=>{$('rstat').textContent=t};
+const connect=async()=>{if(net)return net;const[a,b,d]=await Promise.all(['app','auth','database'].map(m=>import(SDK+m+'.js')));const app=a.initializeApp(FB),u=await b.signInAnonymously(b.getAuth(app));return net={uid:u.user.uid,d,db:d.getDatabase(app)}};
+const at=p=>net.d.ref(net.db,p);
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789AB'[x%32]).join('');
+const drop=()=>{offs.forEach(f=>f());offs=[];peers=[];last='';opened='';clearTimeout(timer)};
+const ready2=p=>p.no==='own'?!!p.done:p.no>0;
+const push=()=>{const p=S.play;if(!net||!p?.room||!p.nick||!ready2(p)||!offs.length)return;const m=marks(),v={n:p.nick,k:p.no==='own'?0:p.no,t:cardOf(p.no,p).join('\n'),m:Array.from({length:25},(_,i)=>m.has(i)?1:0).join('')},j=JSON.stringify(v);if(j===last)return;last=j;
+  clearTimeout(timer);const room=p.room;timer=setTimeout(()=>net.d.set(at(`rooms/${room}/players/${net.uid}`),{...v,u:net.d.serverTimestamp()}).catch(()=>{last='';rsay('送信できませんでした。部屋が閉じられたか、設定に問題があります')}),250)};
+const state=x=>[x.bingo?`ビンゴ${x.bingo}列`:'',x.reach?`リーチ${x.reach}列`:'',`印${x.on.size}個`].filter(Boolean).join('・');
+const peerCard=()=>{const x=peers.find(p=>p.id===opened);if(!x||!$('dlg').open)return;$('dmsg').textContent=`${x.name}：${state(x)}`;
+  $('shots').innerHTML=`<div class="card" style="padding:8px 0"><div class="grid">${x.cells.map((t,i)=>`<div class="${x.hit.has(i)?'hit':x.on.has(i)?'on':''}" style="height:18.5cqw;font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</div>`).join('')}</div></div>`};
+const showPeers=()=>{const p=S.play;$('peers').innerHTML=peers.map(x=>`<button type="button" data-p="${esc(x.id)}"${x.bingo?' class="win"':''}><b>${esc(x.name)}${x.id===net.uid?'（自分）':''}</b><span>${state(x)}</span></button>`).join('')||'<p class="note">まだ誰も参加していません。</p>';
+  const used=new Set(peers.filter(x=>x.id!==net.uid).map(x=>x.no));[...$('pno').options].forEach(o=>{const n=+o.value;if(n>0){const t=used.has(n)&&n!==p.no;o.disabled=t;o.textContent=`No. ${n}${t?'（使用中）':''}`}});
+  rsay(p.no>0&&used.has(p.no)&&p.nick?`No. ${p.no}はほかの人も使っています。別の番号に変えてください`:!p.nick?'ニックネームを入れると参加できます':!ready2(p)?'上でカードを選ぶと、一覧に出ます':`${peers.length}人が参加中・ビンゴ${peers.filter(x=>x.bingo).length}人`);peerCard()};
+$('peers').onclick=e=>{const b=e.target.closest('button');if(!b)return;opened=b.dataset.p;$('dlg').showModal();peerCard()};
+$('dlg').addEventListener('close',()=>{opened=''});
+const watch=id=>{drop();const d=net.d;$('nick').value=S.play.nick||'';$('rurl').value=location.origin+location.pathname+'#room-'+id;$('rleave').textContent=host?'部屋を閉じる':'部屋から抜ける';
+  const bad=()=>rsay('部屋の情報を読めませんでした。通信を確認して、開き直してください');
+  offs.push(d.onValue(at(`rooms/${id}/game`),s=>{if(!s.exists()&&S.play?.room===id){drop();S.play.room='';view();$('pstat').textContent='部屋は閉じられました。カードはこのまま使えます'}},bad));
+  offs.push(d.onValue(at(`rooms/${id}/players`),s=>{peers=rank(Object.entries(s.val()||{}).map(([k,v])=>readPeer(k,v)).filter(Boolean));showPeers()},bad));push()};
+const enter=async id=>{say('部屋につないでいます');if(!live){say('このページでは部屋に参加できません。主催者から届いたリンクを直接開いてください');return}
+  try{await connect();const s=await net.d.get(at(`rooms/${id}/game`)),g=s.val();if(!g||typeof g.text!=='string'){leaveView('部屋が見つかりません。閉じられたか、リンクが違います');return}
+    host=g.host===net.uid;const nick=S.play?.nick||'';join({title:String(g.title),count:num(g.count,100),seed:num(g.seed,9999),free:g.free===true,pickable:g.pickable===true,name:String(g.name),text:g.text,room:id});if(S.play?.room!==id)return;S.play.nick=S.play.nick||nick;say('');watch(id)}
+  catch(e){if(S.play?.on&&S.play.room===id)rsay('部屋につながりません。通信を確認して、ページを開き直してください');else leaveView('部屋につながりません。通信を確認して、もう一度試してください')}};
+const leaveView=t=>{if(S.play?.room)S.play.room='';if(S.play)S.play.on=false;view();say(t)};
+$('mkroom').onclick=async()=>{if(!ready())return;say('部屋を作っています');try{await connect();const id=newId();await net.d.set(at(`rooms/${id}/game`),{...G(),host:net.uid,at:net.d.serverTimestamp()});await enter(id);$('room').scrollIntoView({block:'start'})}catch(e){say('部屋を作れませんでした。通信とFirebaseの設定を確認してください')}};
+$('rjoin').onclick=()=>{const n=$('nick').value.trim();if(!n){rsay('ニックネームを入れてください');$('nick').focus();return}S.play.nick=n;save();if(net)showPeers()};
+$('rcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rurl').value);rsay('リンクをコピーしました。LINEなどで送ってください')}catch(e){$('rurl').select();rsay('選択したリンクを手でコピーしてください')}};
+$('rleave').onclick=async()=>{const id=S.play.room;if(!confirm(host?'部屋を閉じると、全員の状況が消えて元に戻せません。閉じますか？':'部屋から抜けますか？自分のカードはこの端末に残ります。'))return;
+  try{if(host)await net.d.remove(at(`rooms/${id}`));else{clearTimeout(timer);await net.d.remove(at(`rooms/${id}/players/${net.uid}`))}drop();S.play.room='';view()}catch(e){rsay('うまくいきませんでした。通信を確認してください')}};
+const fromLink=async()=>{const q=location.hash.match(/^#room-(\w{10})$/);if(q&&!framed){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}enter(q[1]);return}
+  if(S.play?.on&&S.play.room&&!net){if(live){rsay('部屋につないでいます');enter(S.play.room)}else{S.play.room='';view()}}
+  const m=location.hash.match(/^#join-([\w-]+)$/);if(!m||framed)return;let u=null;try{u=unpack(await dec(m[1]))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(u?.game)join(u.game);else{if(S.play)S.play.on=false;view();say('リンクが途中で切れているようです。もう一度送ってもらってください');$('msg').scrollIntoView({block:'center'})}};
+addEventListener('hashchange',fromLink);
+const goodPlay=p=>p&&typeof p.text==='string'&&typeof p.title==='string'&&p.count>0&&(p.no!=='own'||Array.isArray(p.mine)&&p.mine.length===25&&(p.editing||Array.isArray(p.done)))&&p.marks&&typeof p.marks==='object';
+const start=d=>{let o=d;if(!good(o))try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(good(o)){S={...S,...o};S.cur=S.lists[S.cur]?S.cur:0;S.count=num(S.count,100);S.seed=num(S.seed,9999);S.at=num(S.at,100);S.title=String(S.title);if(!goodPlay(S.play))S.play=null}fill();view();fromLink()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
