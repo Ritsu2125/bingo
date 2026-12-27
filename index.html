@@ -21,7 +21,7 @@ input,select,textarea,button{font:500 16px/1.4 var(--body);color:inherit;border-
 input:not([type=checkbox]),select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1.5px solid var(--line);background:var(--panel)}
 textarea{min-height:260px;resize:vertical;line-height:1.6}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
-.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:24px;min-height:24px;height:24px;accent-color:#e5392b}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{flex:none;width:24px;min-height:24px;height:24px;accent-color:#e5392b}
 button{border:1.5px solid var(--line);background:var(--panel);padding:8px 16px;font-weight:700;cursor:pointer}
 button.go{background:var(--sun);color:#241210;border-color:var(--sun)}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #1b7fd4;outline-offset:2px}
@@ -51,7 +51,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;a
 #board{container-type:inline-size;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:solid #1c1110;border-width:1.5px 0 0 1.5px;color-scheme:light}
 #board button{height:18.5cqw;min-height:0;padding:0 1px;border:solid #1c1110;border-width:0 1.5px 1.5px 0;border-radius:0;background:#fff;color:#1c1110;font-weight:700;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict;touch-action:manipulation}
 #board button[aria-pressed=true]{background:radial-gradient(circle,#ff9c90 0 62%,#fff 64%)}#board button.hit{background:radial-gradient(circle,#ff9c90 0 62%,#ffd23f 64%)}
-#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+#board button.none{background:#f3e6e3}#picker{display:grid;gap:12px}#picker input{color:var(--ink)}#picker h2{margin:6px 0 0;font:400 22px/1.3 var(--head);overflow-wrap:anywhere}#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 #songs button{color:var(--ink);text-align:left;font-weight:500;overflow-wrap:anywhere}#songs button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#241210;font-weight:700}#play button.go{color:#241210}
 #room{background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px}#room h2{margin:0;font:400 22px/1.2 var(--head)}#room .row label{flex:1 1 200px}#play #room .note{color:var(--sub)}
 #peers{display:grid;gap:8px}#peers button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;text-align:left;width:100%}#peers b{overflow-wrap:anywhere}#peers span{font-weight:500}#peers .win{background:var(--sun);border-color:var(--sun);color:#241210}
@@ -73,7 +73,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <div class="two"><label>カード枚数<input id="count" type="number" inputmode="numeric" min="1" max="100"></label>
 <label data-m="make">シャッフル番号<input id="seed" type="number" inputmode="numeric" min="1" max="9999"></label></div>
 <label class="check" data-m="make"><input id="free" type="checkbox">真ん中をFREEにする</label>
-<label class="check" data-m="play"><input id="pickable" type="checkbox">参加者が自分で曲を選べるようにする</label>
+<label class="check" data-m="play"><input id="pickable" type="checkbox"><span id="pickfrom"></span></label>
 <p id="status" role="status"></p>
 <div class="row" data-m="make"><button type="button" id="shuffle" class="go">シャッフル</button></div>
 <div class="row" data-m="print"><button type="button" id="out" class="go">印刷する</button><button type="button" id="shot">この1枚を画像にする</button></div>
@@ -107,7 +107,7 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height
 <p id="pstat" role="status"></p><div id="board"></div>
 <p id="phelp"></p>
 <div id="picker" hidden><div class="row"><button type="button" id="pstart" class="go">このカードで遊ぶ</button><button type="button" id="pauto">残りをおまかせ</button><button type="button" id="pmix">並びを混ぜる</button></div>
-<label>曲を探す<input id="find" type="search" autocomplete="off"></label><div id="songs"></div></div>
+<h2 id="from"></h2><label>この中から曲を探す<input id="find" type="search" autocomplete="off"></label><div id="songs"></div></div>
 <div class="row"><button type="button" id="pedit" hidden>曲を選び直す</button><button type="button" id="pclear">印を全部消す</button><button type="button" id="pundo" hidden>消した印を戻す</button><button type="button" id="pback">メニューに戻る</button></div>
 <div id="room" hidden><h2>参加者の状況</h2><p id="rstat" role="status"></p>
 <div class="row"><label>ニックネーム<input id="nick" maxlength="16" autocomplete="off"></label><button type="button" id="rjoin" class="go">この名前で参加</button></div>
@@ -175,7 +175,7 @@ $('all').addEventListener('toggle',e=>{const l=S.lists[e.target.dataset.i];if(l)
 $('all').onclick=e=>{const i=e.target.dataset.use;if(i===undefined)return;S.cur=+i;S.at=1;fill();$('now').scrollIntoView({block:'start'});$('items').focus({preventScroll:true})};
 const draw=()=>{all();S.at=Math.min(S.at,S.count);$('view').innerHTML=html(S.at);$('pos').textContent=`${S.at} / ${S.count}枚`;$('prev').disabled=S.at<2;$('next').disabled=S.at>=S.count;check();save()};
 const songs=l=>clean(l.text).filter(Boolean).length;
-const names=()=>{$('list').innerHTML=S.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('list').value=S.cur};
+const names=()=>{$('list').innerHTML=S.lists.map((l,i)=>`<option value="${i}">${esc(l.name||'名前なし')}（${songs(l)}曲）</option>`).join('');$('list').value=S.cur;$('pickfrom').textContent=`参加者が「${L().name||'名前なし'}」の${songs(L())}曲から、自分で選べるようにする`};
 const fill=()=>{names();for(const k of['title','count','seed'])$(k).value=S[k];$('free').checked=S.free;$('pickable').checked=S.pickable;$('name').value=L().name;$('items').value=L().text;$('del').disabled=S.lists.length<2;draw()};
 const sheets=()=>{const p=S.play;if(p?.on){$('print').innerHTML=p.no&&(p.no!=='own'||p.done)?`<div class="sheet">${html(p.no,p)}</div>`:'';return}let h='';for(let i=1;i<=S.count;i+=2)h+=`<div class="sheet">${html(i)}${i<S.count?html(i+1):''}</div>`;$('print').innerHTML=h};
 addEventListener('beforeprint',sheets);
@@ -235,20 +235,21 @@ const join=g=>{const n=clean(g.text).filter(Boolean).length;if(n<(g.free?24:25))
   S.play=sameGame(S.play,g)?{...S.play,on:true}:{...g,on:true,no:0,marks:{}};wiped=null;view();scrollTo(0,0)};
 let wiped=null;
 const view=()=>{const p=S.play,on=!!p?.on;$('play').hidden=!on;document.querySelector('main').hidden=on;
-  $('room').hidden=!on||!p.room;$('resume').hidden=on||!(p?.room||p?.no);$('resume').textContent=p?.room?'部屋に戻る':'遊んでいたカードに戻る';if(on){$('ptitle').textContent=p.title||'BINGO';$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable?'<option value="own">自分で曲を選んで作る</option>':'')+Array.from({length:p.count},(_,i)=>`<option value="${i+1}">No. ${i+1}</option>`).join('');$('pno').value=p.no;board()}save()};
+  $('room').hidden=!on||!p.room;$('resume').hidden=on||!(p?.room||p?.no);$('resume').textContent=p?.room?'部屋に戻る':'遊んでいたカードに戻る';if(on){$('ptitle').textContent=p.title||'BINGO';$('pno').innerHTML='<option value="0">選んでください</option>'+(p.pickable?`<option value="own">自分で選ぶ：${esc(from())}から</option>`:'')+Array.from({length:p.count},(_,i)=>`<option value="${i+1}">No. ${i+1}</option>`).join('');$('pno').value=p.no;board()}save()};
 const marks=()=>{const p=S.play,m=new Set(p.marks[p.no]||[]);if(p.free)m.add(12);return m};
 const board=()=>{const p=S.play;$('board').hidden=$('pclear').hidden=!p.no;$('pundo').hidden=!wiped||wiped[0]!==p.no;
   const own=p.no==='own',ed=own&&p.editing;$('picker').hidden=!ed;$('pedit').hidden=!own||ed;if(ed){$('pclear').hidden=true;$('pundo').hidden=true;pick();return}
-  if(!p.no){$('board').innerHTML='';$('pstat').textContent='カード番号を選ぶと始まります';$('phelp').textContent=p.pickable?'主催者に決められた番号を選ぶか、「自分で曲を選んで作る」を選んでください。':'番号は主催者から聞いてください。';return}
-  $('board').innerHTML=cardOf(p.no,p).map((t,i)=>`<button type="button" data-c="${i}" style="font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');$('phelp').textContent='出たマスを押すと印が付きます。もう一度押すと消えます。'+(own?'曲を変えると、付けた印は消えます。':'');paintMarks()};
+  if(!p.no){$('board').innerHTML='';$('pstat').textContent='カード番号を選ぶと始まります';$('phelp').textContent=p.pickable?`主催者に決められた番号を選ぶか、「自分で選ぶ」を選んでください。自分で選ぶときは、${from()}から選びます。`:'番号は主催者から聞いてください。';return}
+  $('board').innerHTML=cardOf(p.no,p).map((t,i)=>`<button type="button" data-c="${i}" style="font-size:${size(t,3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');$('phelp').textContent='出たマスを押すと印が付きます。もう一度押すと消えます。'+(own?`${from()}から自分で選んだカードです。曲を変えると、付けた印は消えます。`:'');paintMarks()};
 const paintMarks=()=>{const m=marks(),j=judge(m);[...$('board').children].forEach((b,i)=>{b.setAttribute('aria-pressed',m.has(i));b.className=j.hit.has(i)?'hit':''});
   $('pstat').textContent=(j.bingo?`ビンゴ！ ${j.bingo}列`:'')+(j.bingo&&j.reach?'　':'')+(j.reach?`リーチ ${j.reach}列`:'')||`印 ${m.size}個`;$('pclear').disabled=!(S.play.marks[S.play.no]||[]).length};
 // 自分で曲を選ぶ
 const kana=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const from=()=>`「${S.play.name||'名前なし'}」の${pool().length}曲`;
 const pool=()=>[...new Set(clean(S.play.text).filter(Boolean))];
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const slots=()=>S.play.mine.map((t,i)=>i).filter(i=>!(S.play.free&&i===12));
-const pick=()=>{const p=S.play,left=slots().filter(i=>!p.mine[i]).length,all=slots().length,q=kana($('find').value.trim());
+const pick=()=>{$('from').textContent=from()+'から選ぶ';const p=S.play,left=slots().filter(i=>!p.mine[i]).length,all=slots().length,q=kana($('find').value.trim());
   $('board').innerHTML=p.mine.map((t,i)=>`<button type="button" data-c="${i}"${t?'':' class="none" aria-label="空きマス"'} style="font-size:${size(t||' ',3.8,17).toFixed(1)}cqw">${esc(t)}</button>`).join('');
   $('pstat').textContent=left?`${all-left} / ${all}曲を選びました`:`${all}曲そろいました`;$('phelp').textContent='下の曲を押すと、空いているマスに左上から入ります。マスを押すと外せます。';
   $('pstart').disabled=left>0;$('pauto').disabled=!left;$('pmix').disabled=left===all;
